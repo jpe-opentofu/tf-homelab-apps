@@ -17,12 +17,12 @@ Required private inputs:
 
 | Input | Contract |
 | --- | --- |
-| `apps_hosts` | Sole explicit assignment of guests exclusively owned by this workspace, keyed by app name. Includes ID, existing parent node, Debian template, datastore, bridge, VLAN, MAC, tags, sizing, and optional non-proxy ingress rules. See `variables.tf`. |
+| `apps_hosts` | Sole assignment of owned guests, keyed by app name. Identity, placement, sizing, and optional non-proxy rules follow `variables.tf`. |
 | `nodes`, `domain` | Existing parent-node roles and DHCP DNS suffix for the established `pct` transport. |
 | `apps_catalog` | Version 1 shared catalog, including app selection fields and declared dependencies; no runtime application settings. |
 | `proxmox_endpoint` | HTTPS API endpoint without credentials. |
 | `inventory_endpoint`, `inventory_region`, `inventory_bucket`, `inventory_key` | Existing S3-compatible service; key must be `apps/biz/docker/<name>.json`. |
-| `ingress` | Optional route table entries referencing this root's guest keys, each with explicit source CIDRs. One port declaration drives both guest TCP rules and published route metadata. |
+| `ingress` | Optional routes with guest keys and explicit source CIDRs; each port drives guest TCP rules and published route metadata. |
 
 Guest identity is generated once as `<app-key>-<guest-id>` and reused for the
 hypervisor hostname, inventory key, DNS target, and ingress backend. Placement is

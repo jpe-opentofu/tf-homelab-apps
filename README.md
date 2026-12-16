@@ -88,7 +88,12 @@ then submit stage 0 from the successful selector plan:
 
 ```console
 set -o pipefail
-tofu -chdir=selection show -json selection.tfplan | jq -r '.planned_values.outputs.workspace_plan.value.stage0[]' | nix shell nixpkgs#parallel -c parallel --jobs 1 --halt soon,fail=1 --no-run-if-empty terrakube run plan -o "$TERRAKUBE_ORGANIZATION" -w {} -t Plan --wait --timeout 30m
+tofu -chdir=selection show -json selection.tfplan |
+  jq -r '.planned_values.outputs.workspace_plan.value.stage0[]' |
+  nix shell nixpkgs#parallel -c parallel \
+    --jobs 1 --halt soon,fail=1 --no-run-if-empty \
+    terrakube run plan -o "$TERRAKUBE_ORGANIZATION" \
+      -w {} -t Plan --wait --timeout 30m
 ```
 
 The pipeline starts one whole-workspace plan at a time, stops before another
