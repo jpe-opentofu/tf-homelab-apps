@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "apps": {
+    "example_app": {
+      "area": "example_area",
+      "enabled": true,
+      "role": "example_app",
+      "host_group": "example_apps",
+      "infrastructure": ["example_app"],
+      "dependencies": ["example_database"]
+    },
+    "example_worker": {
+      "area": "example_area",
+      "enabled": true,
+      "role": "example_worker",
+      "host_group": "example_apps",
+      "infrastructure": ["example_worker"],
+      "dependencies": ["example_database", "example_shared"]
+    },
+    "other_app": {
+      "area": "other_area",
+      "enabled": true,
+      "role": "other_app",
+      "host_group": "other_apps",
+      "infrastructure": ["other_app"],
+      "dependencies": []
+    },
+    "example_optional": {
+      "area": "example_area",
+      "enabled": false,
+      "role": "example_optional",
+      "host_group": "example_apps",
+      "infrastructure": [],
+      "dependencies": []
+    }
+  },
+  "dependencies": {
+    "example_database": {
+      "infrastructure": ["example_database"],
+      "role": "example_database",
+      "host_group": "example_databases"
+    },
+    "example_shared": {
+      "infrastructure": [],
+      "role": "example_shared",
+      "host_group": "example_apps"
+    }
+  }
+}
