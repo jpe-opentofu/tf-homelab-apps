@@ -1,0 +1,32 @@
+# Generated provider installations and local state.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
+# Saved plans and rendered plan data.
+*.tfplan
+*.tfplan.json
+*.plan
+tfplan
+plan.out
+plan.json
+tfplan.json
+
+# Protected runtime variables and local credential configuration.
+*.tfvars
+*.tfvars.json
+.terraformrc
+terraform.rc
+.env
+.env.*
+
+# Local-only overrides.
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Keep .terraform.lock.hcl committed for reproducible provider installation.
