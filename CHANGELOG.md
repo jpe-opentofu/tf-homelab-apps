@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.2.0...v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **biz-docker:** read provider credentials from OpenBao ([#6](https://github.com/jpe-opentofu/tf-homelab-apps/issues/6)) ([bfecba9](https://github.com/jpe-opentofu/tf-homelab-apps/commit/bfecba96151470cefa781282db0540fdd377be07))
+
 ## [0.2.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.1.0...v0.2.0) (2026-12-19)
 
 
