@@ -20,7 +20,7 @@ deduplicates the result into `stage0` and `stage1`. Unknown selectors, explicitl
 selected disabled apps, unknown references, and invalid ordering fail. There is no
 implicit `all` selection.
 
-Load `apps_catalog` and `deployment_units` from their protected runtime source.
+Load `apps_catalog` (kept in the private desired-state object) and `deployment_units` from their protected runtime source.
 Use the same catalog revision as the deployment workspaces. The selector does not
 replace workspace inputs. With those inputs available through native OpenTofu
 variable configuration, evaluate one scope locally:
@@ -137,6 +137,27 @@ shared catalog's general infrastructure-reference format. Every catalog referenc
 must map to a valid unit. Roots need not start with `deployments/`, but must exist in
 the approved checkout.
 
+### Desired state for `deployments/biz/docker`
+
+The root reads a private JSON desired-state object from an S3-compatible bucket.
+The workspace injects `deployment_bucket`, `deployment_key`, `deployment_section`,
+and `network_key`; none has a default. The root takes `domain`, `nodes`, and
+`isolated_networks.<network_key>.vlan` from the object's top level and this deployment's guests from
+`<deployment_section>`:
+
+| Key under `<deployment_section>` | Contents |
+| --- | --- |
+| `hosts` | Guests keyed by app name, in the `apps_hosts` shape of `modules/biz-docker` |
+| `secret_paths` | Optional OpenBao KV v2 path references, in the `app_secret_paths` shape; secrets sharing a mount and path are written as one record |
+| `ingress` | Optional ingress declarations, in the `ingress` shape |
+
+Every guest joins the VLAN of the isolated network named by `network_key`; isolated networks stay
+out of the shared CIDR map that other roots trust. The plan fails when the object lacks
+`<deployment_section>.hosts`, `isolated_networks.<network_key>.vlan`, `domain`, `nodes`, or
+`apps_catalog`; an explicit empty `hosts` map is the reviewed way to decommission every guest.
+Workspace variables carry only endpoints, object coordinates, and the inventory key. `modules/biz-docker` holds the resources and enforces every
+type and rule.
+
 ## Validation
 
 Run the selector's native tests with OpenTofu 1.11 or later:
@@ -153,7 +174,7 @@ disabled and unknown selections, dependency closure, ordering, and coordinate
 validation. Shared contract scenarios use the schema-valid synthetic catalog in
 `selection/tests/fixtures/apps_catalog.json`, also used by the Ansible consumer tests.
 
-Public CI checks both `selection` and `deployments/biz/docker`. It initializes without
+Public CI checks `selection`, `modules/biz-docker`, and `deployments/biz/docker`. It initializes without
 a backend and runs native synthetic tests; deployment tests mock both providers.
 There are no CI credentials, infrastructure plan/apply jobs, or deployment dispatches.
 

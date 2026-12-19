@@ -13,17 +13,25 @@ map. Existing guests require a separately reviewed ownership transfer before
 import, with their prior state ownership removed. Do not apply two states to the
 same guest.
 
-Required private inputs:
+Workspace inputs locate the private desired-state object and the published inventory:
 
 | Input | Contract |
 | --- | --- |
-| `apps_hosts` | Assigned guests keyed by app name; see `variables.tf` for identity, placement, sizing, data mounts, and ingress rules. |
-| `nodes`, `domain` | Existing parent-node roles and DHCP DNS suffix for the established `pct` transport. |
-| `apps_catalog` | Version 1 shared catalog with app selection, dependencies, area metadata, and database consumers. |
-| `app_secret_paths` | Per-app private OpenBao KV v2 mount/path/field references for generated application, admin, and database passwords. |
+| `deployment_bucket`, `deployment_key` | S3 object holding the desired state. |
+| `deployment_section`, `network_key` | This deployment's section and the isolated network its guests join. |
 | `proxmox_endpoint` | HTTPS API endpoint without credentials. |
 | `inventory_endpoint`, `inventory_region`, `inventory_bucket`, `inventory_key` | Existing S3-compatible service; key must be `apps/biz/docker/<name>.json`. |
-| `ingress` | Optional routes with guest keys and explicit source CIDRs; each port drives guest TCP rules and published route metadata. |
+
+The desired-state object supplies every environment value:
+
+| Field | Contract |
+| --- | --- |
+| `<deployment_section>.hosts` | Assigned guests keyed by app name, in the `apps_hosts` shape of `modules/biz-docker`. |
+| `<deployment_section>.secret_paths` | Per-app OpenBao KV v2 mount/path/field references for generated application, admin, and database passwords. |
+| `<deployment_section>.ingress` | Optional routes with guest keys and explicit source CIDRs; each port drives guest TCP rules and published route metadata. |
+| `nodes`, `domain` | Existing parent-node roles and DHCP DNS suffix for the established `pct` transport. |
+| `isolated_networks.<network_key>.vlan` | VLAN tag of the guests' isolated network. |
+| `apps_catalog` | Version 1 shared catalog with app selection, dependencies, area metadata, and database consumers. |
 
 Each `apps_catalog.database_consumers` entry is an object with `name`, `cluster`,
 `source_area`, and `password_secret` (`service`, `instance`, `access`, `kind`). It may

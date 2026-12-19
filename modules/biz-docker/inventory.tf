@@ -32,6 +32,11 @@ locals {
     ]) : secret.key => secret
   }
 
+  # One KV v2 record per mount and path, written whole with every field generated for it.
+  app_secret_records = {
+    for key, secret in local.app_secret_entries : "${secret.mount}/${secret.path}" => secret...
+  }
+
   app_secret_refs = {
     for app_name, paths in var.app_secret_paths : app_name => {
       app_secret                 = paths.app_secret
