@@ -4,6 +4,7 @@ mock_provider "aws" {
     defaults = {
       body = <<-JSON
         {
+          "cache_proxy_urls": { "apt_cache": ["http://cache-a.example.test:3142"] },
           "constants": {
             "syslog_port_map": {
               "linux": { "standard": 10517, "high": 11517 },
@@ -85,5 +86,9 @@ run "guests_come_from_deployment_json" {
   assert {
     condition     = module.biz_docker.ansible_inventory.constants.syslog_port_map.linux.standard == 10517
     error_message = "Published inventory must carry the platform's standard Linux syslog frontend port."
+  }
+  assert {
+    condition     = module.biz_docker.ansible_inventory.cache_proxy_urls.apt_cache == tolist(["http://cache-a.example.test:3142"])
+    error_message = "Published inventory must carry the platform apt cache URLs."
   }
 }

@@ -101,6 +101,8 @@ locals {
     constants = {
       syslog_port_map = var.syslog_port_map
     }
+    # Guests reach packages only through the platform apt cache.
+    cache_proxy_urls = { apt_cache = var.apt_cache_urls }
     ingress = [for route in var.ingress : {
       name     = route.name
       hostname = route.hostname
