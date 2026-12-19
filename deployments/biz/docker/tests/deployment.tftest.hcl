@@ -10,6 +10,11 @@ variables {
   deployment_key     = "desired-state.json"
   deployment_section = "example_apps"
   network_key        = "example"
+
+  proxmox_kv_mount           = "example-kv"
+  proxmox_secret_path        = "example/proxmox"
+  object_storage_kv_mount    = "example-kv"
+  object_storage_secret_path = "example/object-storage"
 }
 
 override_data {

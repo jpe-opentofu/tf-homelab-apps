@@ -1,25 +1,37 @@
 variable "proxmox_kv_mount" {
   description = "OpenBao KV v2 mount holding the Proxmox API credentials."
   type        = string
-  default     = "secret"
+  validation {
+    condition     = trimspace(var.proxmox_kv_mount) != ""
+    error_message = "proxmox_kv_mount is required."
+  }
 }
 
 variable "proxmox_secret_path" {
   description = "OpenBao path of the Proxmox API record: PROXMOX_VE_ENDPOINT, PROXMOX_VE_API_TOKEN and optional PROXMOX_VE_INSECURE."
   type        = string
-  default     = "infrastructure/proxmox"
+  validation {
+    condition     = trimspace(var.proxmox_secret_path) != ""
+    error_message = "proxmox_secret_path is required."
+  }
 }
 
 variable "object_storage_kv_mount" {
   description = "OpenBao KV v2 mount holding the S3-compatible object-storage credentials."
   type        = string
-  default     = "secret"
+  validation {
+    condition     = trimspace(var.object_storage_kv_mount) != ""
+    error_message = "object_storage_kv_mount is required."
+  }
 }
 
 variable "object_storage_secret_path" {
   description = "OpenBao path of the object-storage record: S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY."
   type        = string
-  default     = "platform/object-storage"
+  validation {
+    condition     = trimspace(var.object_storage_secret_path) != ""
+    error_message = "object_storage_secret_path is required."
+  }
 }
 
 variable "inventory_bucket" {
