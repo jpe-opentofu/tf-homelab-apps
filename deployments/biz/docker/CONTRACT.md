@@ -19,16 +19,18 @@ Required private inputs:
 | --- | --- |
 | `apps_hosts` | Assigned guests keyed by app name; see `variables.tf` for identity, placement, sizing, data mounts, and ingress rules. |
 | `nodes`, `domain` | Existing parent-node roles and DHCP DNS suffix for the established `pct` transport. |
-| `apps_catalog` | Version 1 shared catalog with app selection, dependencies, and database consumers. |
-| `app_secret_paths` | Per-app OpenBao KV v2 references for generated application and admin credentials. |
+| `apps_catalog` | Version 1 shared catalog with app selection, dependencies, area metadata, and database consumers. |
+| `app_secret_paths` | Per-app private OpenBao KV v2 mount/path/field references for generated application, admin, and database passwords. |
 | `proxmox_endpoint` | HTTPS API endpoint without credentials. |
 | `inventory_endpoint`, `inventory_region`, `inventory_bucket`, `inventory_key` | Existing S3-compatible service; key must be `apps/biz/docker/<name>.json`. |
 | `ingress` | Optional routes with guest keys and explicit source CIDRs; each port drives guest TCP rules and published route metadata. |
 
 Each `apps_catalog.database_consumers` entry is an object with `name`, `cluster`,
-`source_area`, and `password_secret` (`mount`, `path`, `field`). It may include
-`extensions` and `connection_limit`. The database password reference contains no
-secret value. An `app_secret_paths` key must match exactly one consumer `name`.
+`source_area`, and `password_secret` (`service`, `instance`, `access`, `kind`). It may
+include `extensions` and `connection_limit`. The secret identity tuple contains no
+resolved path or secret value. An `app_secret_paths` key must match exactly one
+consumer `name`; its required `database_password` descriptor supplies the private
+KV v2 mount, path, and field used for the generated database password.
 Each generated secret owns a whole KV v2 record, so its mount/path pair must be
 unique across all app, admin, and database secrets.
 
@@ -49,13 +51,13 @@ variable, resource value, output, or catalog field. Deployment metadata and
 inventory are private and persist in the restricted workspace state.
 
 `apps_hosts[*].data_mounts` is a per-app map of persistent ZFS datasets. Each
-entry declares the host dataset and its mount point, snapshot policy, replication
-membership, and one or more guest mount points. The Proxmox mount uses a host
-directory and intentionally omits `size`. `storage_datasets` in the private
-inventory publishes the dataset declaration for the generic node-storage
-consumer; that consumer creates the dataset and includes replicated entries in
-the existing ZFS snapshot/replication set. Twenty can keep its local uploads,
-Valkey AOF, and Compose files in subdirectories of one per-app dataset.
+entry declares the host dataset, snapshot policy, replication membership, and
+one or more guest mount points. A mount's `backup` defaults to `false`.
+`storage_datasets` and each container's `storage_mounts` in private inventory
+publish these declarations for the node-side consumer, which creates the datasets
+and applies the mounts after container creation. Replicated datasets join the
+existing ZFS snapshot/replication set. Twenty can keep its local uploads, Valkey
+AOF, and Compose files in subdirectories of one per-app dataset.
 
 For every `app_secret_paths` descriptor, this root creates a stable
 `random_password` resource and writes the value to its declared OpenBao KV v2

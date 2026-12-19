@@ -95,15 +95,9 @@ resource "proxmox_virtual_environment_container" "apps" {
     firewall    = true
   }
 
-  dynamic "mount_point" {
-    for_each = local.app_mount_points[each.key]
-    content {
-      volume = mount_point.value.volume
-      path   = mount_point.value.path
-      backup = mount_point.value.backup
-    }
-  }
   lifecycle {
+    ignore_changes = [mount_point]
+
     precondition {
       condition     = contains(keys(var.nodes), each.value.node_name)
       error_message = "Every managed guest must reference a supplied inventory node."

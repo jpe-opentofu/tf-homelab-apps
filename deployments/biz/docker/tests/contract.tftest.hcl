@@ -126,6 +126,7 @@ run "twenty_persistent_data_and_openbao_secrets" {
         app_secret                 = { mount = "apps", path = "test/twenty/app", field = "APP_SECRET" }
         break_glass_admin_password = { mount = "apps", path = "test/twenty/break-glass", field = "password" }
         secondary_admin_password   = { mount = "apps", path = "test/twenty/secondary-admin", field = "password" }
+        database_password          = { mount = "apps", path = "test/twenty/database", field = "password" }
       }
     }
     apps_catalog = {
@@ -138,14 +139,29 @@ run "twenty_persistent_data_and_openbao_secrets" {
           host_group     = "twenty"
           infrastructure = ["biz_docker"]
           dependencies   = []
+          hostname_label = "synthetic-crm"
+          auth = {
+            provider     = "synthetic-auth"
+            policy       = "synthetic-ui"
+            bypass_paths = ["/api", "/healthz"]
+          }
+          monitoring = {
+            probe = { path = "/healthz", expect_status = 200 }
+          }
         }
       }
       dependencies = {}
+      areas = {
+        biz = {
+          opentofu = { repo = "synthetic-opentofu", root = "deployments/synthetic/docker" }
+          ansible  = { repo = "synthetic-ansible" }
+        }
+      }
       database_consumers = [{
         name             = "twenty"
         cluster          = "postgres-test"
         source_area      = "test"
-        password_secret  = { mount = "apps", path = "test/twenty/database", field = "password" }
+        password_secret  = { service = "postgres", instance = "synthetic-twenty", access = "rw", kind = "database_password" }
         extensions       = ["citext"]
         connection_limit = 20
       }]
@@ -156,11 +172,12 @@ run "twenty_persistent_data_and_openbao_secrets" {
     condition = (
       proxmox_virtual_environment_container.apps["twenty"].memory[0].dedicated == 2048 &&
       proxmox_virtual_environment_container.apps["twenty"].memory[0].swap == 512 &&
-      length(proxmox_virtual_environment_container.apps["twenty"].mount_point) == 3 &&
-      alltrue([for mount in proxmox_virtual_environment_container.apps["twenty"].mount_point : mount.size == null && mount.backup]) &&
-      anytrue([for mount in proxmox_virtual_environment_container.apps["twenty"].mount_point : mount.path == "/var/lib/valkey" && mount.volume == "/example-pool/test/twenty-data/valkey"])
+      length(proxmox_virtual_environment_container.apps["twenty"].mount_point) == 0 &&
+      length(output.ansible_inventory.containers["twenty-700200"].storage_mounts) == 3 &&
+      alltrue([for mount in output.ansible_inventory.containers["twenty-700200"].storage_mounts : !mount.backup]) &&
+      anytrue([for mount in output.ansible_inventory.containers["twenty-700200"].storage_mounts : mount.path == "/var/lib/valkey" && mount.volume == "/example-pool/test/twenty-data/valkey"])
     )
-    error_message = "Twenty must start at 2048 MiB plus standard swap and use three persistent host-directory mounts without managed-volume sizes."
+    error_message = "Twenty must start at 2048 MiB plus standard swap, leave Proxmox mount points unmanaged, and publish three host-directory mounts with backups disabled by default."
   }
 
   assert {
@@ -172,6 +189,12 @@ run "twenty_persistent_data_and_openbao_secrets" {
       jsonencode(output.ansible_inventory.apps_catalog.database_consumers) == jsonencode(var.apps_catalog.database_consumers) &&
       output.ansible_inventory.apps_catalog.database_consumers[0].extensions[0] == "citext" &&
       output.ansible_inventory.apps_catalog.database_consumers[0].connection_limit == 20 &&
+      output.ansible_inventory.apps_catalog.apps.twenty.hostname_label == "synthetic-crm" &&
+      output.ansible_inventory.apps_catalog.apps.twenty.auth.provider == "synthetic-auth" &&
+      output.ansible_inventory.apps_catalog.apps.twenty.auth.bypass_paths[1] == "/healthz" &&
+      output.ansible_inventory.apps_catalog.apps.twenty.monitoring.probe.expect_status == 200 &&
+      output.ansible_inventory.apps_catalog.areas.biz.opentofu.repo == "synthetic-opentofu" &&
+      output.ansible_inventory.apps_catalog.areas.biz.ansible.repo == "synthetic-ansible" &&
       output.ansible_inventory.containers["twenty-700200"].secret_paths.password_secret.path == "test/twenty/database" &&
       !can(output.ansible_inventory.containers["twenty-700200"].secret_paths.password_secret.value)
     )
@@ -209,6 +232,7 @@ run "reject_secret_record_path_collision" {
         app_secret                 = { mount = "apps", path = "test/shared", field = "APP_SECRET" }
         break_glass_admin_password = { mount = "apps", path = "test/apps/break-glass", field = "password" }
         secondary_admin_password   = { mount = "apps", path = "test/apps/secondary", field = "password" }
+        database_password          = { mount = "apps", path = "test/shared", field = "password" }
       }
     }
     apps_catalog = {
@@ -228,7 +252,7 @@ run "reject_secret_record_path_collision" {
         name            = "apps"
         cluster         = "postgres-test"
         source_area     = "test"
-        password_secret = { mount = "apps", path = "test/shared", field = "password" }
+        password_secret = { service = "postgres", instance = "synthetic-apps", access = "rw", kind = "database_password" }
       }]
     }
   }

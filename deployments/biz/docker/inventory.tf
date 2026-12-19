@@ -1,8 +1,5 @@
 locals {
   guest_names = { for name, host in var.apps_hosts : name => "${name}-${host.vm_id}" }
-  database_consumers_by_name = {
-    for consumer in var.apps_catalog.database_consumers : consumer.name => consumer
-  }
 
   app_mount_points = {
     for app_name, host in var.apps_hosts : app_name => flatten([
@@ -19,13 +16,12 @@ locals {
   app_secret_entries = {
     for secret in flatten([
       for app_name, paths in var.app_secret_paths : [
-        for name, descriptor in merge({
+        for name, descriptor in {
           app_secret                 = paths.app_secret
           break_glass_admin_password = paths.break_glass_admin_password
           secondary_admin_password   = paths.secondary_admin_password
-          }, {
-          password_secret = local.database_consumers_by_name[app_name].password_secret
-          }) : {
+          password_secret            = paths.database_password
+          } : {
           key    = "${app_name}/${name}"
           mount  = descriptor.mount
           path   = descriptor.path
@@ -37,9 +33,12 @@ locals {
   }
 
   app_secret_refs = {
-    for app_name, paths in var.app_secret_paths : app_name => merge(paths, {
-      password_secret = local.database_consumers_by_name[app_name].password_secret
-    })
+    for app_name, paths in var.app_secret_paths : app_name => {
+      app_secret                 = paths.app_secret
+      break_glass_admin_password = paths.break_glass_admin_password
+      secondary_admin_password   = paths.secondary_admin_password
+      password_secret            = paths.database_password
+    }
   }
 
   storage_datasets = {

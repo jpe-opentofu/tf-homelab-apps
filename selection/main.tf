@@ -24,12 +24,33 @@ variable "apps_catalog" {
       host_group     = string
       infrastructure = set(string)
       dependencies   = set(string)
+      hostname_label = optional(string, null)
+      auth = optional(object({
+        provider     = string
+        policy       = string
+        bypass_paths = list(string)
+      }), null)
+      monitoring = optional(object({
+        probe = object({
+          path          = string
+          expect_status = number
+        })
+      }), null)
     }))
     dependencies = map(object({
       infrastructure = set(string)
       role           = string
       host_group     = string
     }))
+    areas = optional(map(object({
+      opentofu = object({
+        repo = string
+        root = string
+      })
+      ansible = object({
+        repo = string
+      })
+    })), null)
   })
 
   validation {

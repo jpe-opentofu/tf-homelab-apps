@@ -33,7 +33,7 @@ variable "apps_hosts" {
       mount_points = map(object({
         source_path = string
         path        = string
-        backup      = optional(bool, true)
+        backup      = optional(bool, false)
       }))
     })), {})
     ingress_rules = optional(list(object({
@@ -94,7 +94,7 @@ variable "apps_hosts" {
 }
 
 variable "app_secret_paths" {
-  description = "Private OpenBao KV v2 path references keyed by app for APP_SECRET and admin passwords. Database password_secret is read from the database-consumer catalog entry. Values are generated and never returned in inventory outputs."
+  description = "Private OpenBao KV v2 path references keyed by app for application, admin, and database passwords. Values are generated and never returned in inventory outputs."
   type = map(object({
     app_secret = object({
       mount = string
@@ -111,6 +111,11 @@ variable "app_secret_paths" {
       path  = string
       field = string
     })
+    database_password = object({
+      mount = string
+      path  = string
+      field = string
+    })
   }))
   default = {}
 
@@ -121,44 +126,35 @@ variable "app_secret_paths" {
           app_secret                 = paths.app_secret
           break_glass_admin_password = paths.break_glass_admin_password
           secondary_admin_password   = paths.secondary_admin_password
+          database_password          = paths.database_password
         }) : trimspace(secret.mount) != "" && trimspace(secret.path) != "" && trimspace(secret.field) != ""
       ]
     ]))
-    error_message = "Each app and admin secret must name a KV v2 mount, path, and field from private workspace inputs."
+    error_message = "Each app, admin, and database secret must name a KV v2 mount, path, and field from private workspace inputs."
   }
   validation {
     condition = alltrue([
       for app_name in keys(var.app_secret_paths) : try(
         contains(keys(var.apps_hosts), app_name) &&
-        length([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]) == 1 &&
-        trimspace(one([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]).password_secret.mount) != "" &&
-        trimspace(one([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]).password_secret.path) != "" &&
-        trimspace(one([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]).password_secret.field) != "",
+        length([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]) == 1,
         false
       )
     ])
-    error_message = "Every app with generated secrets must match exactly one database consumer by name with a complete password_secret mount, path, and field."
+    error_message = "Every app with generated secrets must match exactly one database consumer by name."
   }
   validation {
-    condition = try(
-      length(toset(flatten([
-        for app_name, paths in var.app_secret_paths : [
-          for secret in concat(
-            [paths.app_secret, paths.break_glass_admin_password, paths.secondary_admin_password],
-            [one([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]).password_secret]
-          ) : jsonencode([secret.mount, secret.path])
-        ]
-        ]))) == length(flatten([
-        for app_name, paths in var.app_secret_paths : [
-          for secret in concat(
-            [paths.app_secret, paths.break_glass_admin_password, paths.secondary_admin_password],
-            [one([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]).password_secret]
-          ) : jsonencode([secret.mount, secret.path])
-        ]
-      ])),
-      false
-    )
-    error_message = "Each generated secret must own a unique OpenBao KV v2 mount and path across all apps, including database passwords."
+    condition = length(toset(flatten([
+      for paths in values(var.app_secret_paths) : [
+        for secret in [paths.app_secret, paths.break_glass_admin_password, paths.secondary_admin_password, paths.database_password] :
+        jsonencode([secret.mount, secret.path])
+      ]
+      ]))) == length(flatten([
+      for paths in values(var.app_secret_paths) : [
+        for secret in [paths.app_secret, paths.break_glass_admin_password, paths.secondary_admin_password, paths.database_password] :
+        jsonencode([secret.mount, secret.path])
+      ]
+    ]))
+    error_message = "Each generated secret must own a unique OpenBao KV v2 mount and path across all apps."
   }
 }
 
