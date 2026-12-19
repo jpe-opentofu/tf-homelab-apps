@@ -4,13 +4,10 @@ mock_provider "random" {}
 mock_provider "vault" {}
 
 variables {
-  proxmox_endpoint   = "https://hypervisor.example.test:8006/"
-  inventory_endpoint = "https://objects.example.test"
-  inventory_region   = "us-east-1"
-  inventory_bucket   = "example-inventory"
-  inventory_key      = "apps/biz/docker/inventory.json"
-  domain             = "example.test"
-  nodes              = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
+  inventory_bucket = "example-inventory"
+  inventory_key    = "apps/biz/docker/inventory.json"
+  domain           = "example.test"
+  nodes            = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
   apps_hosts = {
     apps = {
       vm_id            = 700100
@@ -325,12 +322,6 @@ run "reject_ingress_without_sources" {
     ingress = [{ name = "twenty", host = "apps", hostname = "crm", group = "biz", port = 3000, sso = false, source_cidrs = [] }]
   }
   expect_failures = [var.ingress]
-}
-
-run "reject_endpoint_with_api_path" {
-  command = plan
-  variables { proxmox_endpoint = "https://hypervisor.example.test:8006/api2/json" }
-  expect_failures = [var.proxmox_endpoint]
 }
 
 run "reviewed_empty_assignment_can_decommission" {

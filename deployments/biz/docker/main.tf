@@ -45,100 +45,42 @@ provider "aws" {
 # Terrakube supplies OpenBao-compatible Vault credentials through VAULT_* env vars.
 provider "vault" {}
 
-resource "proxmox_virtual_environment_container" "apps" {
-  for_each = var.apps_hosts
-
-  node_name     = each.value.node_name
-  vm_id         = each.value.vm_id
-  tags          = sort(distinct(concat(["apps", "docker"], each.value.tags)))
-  unprivileged  = true
-  protection    = false
-  started       = true
-  start_on_boot = true
-
-  cpu {
-    cores = each.value.cpu_cores
-  }
-  memory {
-    dedicated = each.value.memory_mb
-    swap      = each.value.swap_mb
-  }
-  disk {
-    datastore_id = each.value.datastore_id
-    size         = each.value.disk_gb
-  }
-  operating_system {
-    template_file_id = each.value.template_file_id
-    type             = "debian"
-  }
-  features {
-    nesting = true
-    keyctl  = true
-    fuse    = true
-  }
-  initialization {
-    hostname = local.guest_names[each.key]
-    dns {
-      domain = var.domain
-    }
-    ip_config {
-      ipv4 {
-        address = "dhcp"
-      }
-    }
-  }
-  network_interface {
-    name        = "eth0"
-    bridge      = each.value.bridge
-    vlan_id     = each.value.vlan_id
-    mac_address = each.value.mac_address
-    firewall    = true
-  }
+# Desired state comes from a private JSON object. The plan fails when the object
+# lacks this deployment's section, so a missing or blank object never plans a destroy.
+data "aws_s3_object" "deployment" {
+  bucket = var.deployment_bucket
+  key    = var.deployment_key
 
   lifecycle {
-    ignore_changes = [mount_point]
-
-    precondition {
-      condition     = contains(keys(var.nodes), each.value.node_name)
-      error_message = "Every managed guest must reference a supplied inventory node."
+    postcondition {
+      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && can(jsondecode(self.body).vlan_ids[var.vlan_key]) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes)
+      error_message = "The desired-state object must declare <deployment_section>.hosts, vlan_ids.<vlan_key>, domain, and nodes."
     }
   }
 }
 
-resource "proxmox_virtual_environment_firewall_options" "apps" {
-  for_each = var.apps_hosts
-
-  node_name     = each.value.node_name
-  container_id  = proxmox_virtual_environment_container.apps[each.key].vm_id
-  enabled       = true
-  dhcp          = true
-  input_policy  = "DROP"
-  output_policy = "ACCEPT"
+locals {
+  deployment = jsondecode(data.aws_s3_object.deployment.body)
+  section    = local.deployment[var.deployment_section]
+  # Every guest of this deployment joins the one VLAN named by vlan_key.
+  apps_hosts = { for name, host in local.section.hosts : name => merge(host, { vlan_id = local.deployment.vlan_ids[var.vlan_key] }) }
 }
 
-resource "proxmox_virtual_environment_firewall_rules" "apps" {
-  for_each = var.apps_hosts
+module "biz_docker" {
+  source = "../../../modules/biz-docker"
 
-  node_name    = each.value.node_name
-  container_id = proxmox_virtual_environment_container.apps[each.key].vm_id
+  apps_hosts       = local.apps_hosts
+  app_secret_paths = lookup(local.section, "secret_paths", {})
+  ingress          = lookup(local.section, "ingress", [])
+  nodes            = { for name, node in local.deployment.nodes : name => { role = node.role } }
+  domain           = local.deployment.domain
+  apps_catalog     = var.apps_catalog
+  inventory_bucket = var.inventory_bucket
+  inventory_key    = var.inventory_key
+}
 
-  dynamic "rule" {
-    for_each = concat(each.value.ingress_rules, flatten([
-      for route in var.ingress : [for source in route.source_cidrs : {
-        protocol    = "tcp"
-        port        = route.port
-        source_cidr = source
-      }] if route.host == each.key
-    ]))
-    content {
-      type    = "in"
-      action  = "ACCEPT"
-      enabled = true
-      proto   = rule.value.protocol
-      dport   = tostring(rule.value.port)
-      source  = rule.value.source_cidr
-      comment = "Declared application access"
-    }
-  }
-  depends_on = [proxmox_virtual_environment_firewall_options.apps]
+output "ansible_inventory" {
+  description = "Scoped private inventory, without provider credentials or application secrets."
+  value       = module.biz_docker.ansible_inventory
+  sensitive   = true
 }
