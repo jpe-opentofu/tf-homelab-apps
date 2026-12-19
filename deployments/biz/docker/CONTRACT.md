@@ -17,13 +17,23 @@ Required private inputs:
 
 | Input | Contract |
 | --- | --- |
-| `apps_hosts` | Sole assignment of owned guests, keyed by app name. Identity, placement, sizing, optional persistent data mounts, and optional non-proxy rules follow `variables.tf`. Memory defaults to 2048 MiB and swap to one quarter of memory (at least 256 MiB). |
+| `apps_hosts` | Assigned guests keyed by app name; see `variables.tf` for identity, placement, sizing, data mounts, and ingress rules. |
 | `nodes`, `domain` | Existing parent-node roles and DHCP DNS suffix for the established `pct` transport. |
-| `apps_catalog` | Version 1 shared catalog, including app selection, dependencies, and `database_consumers` as a list of `{name, cluster, source_area, password_secret, extensions?, connection_limit?}` objects. Consumers carry an OpenBao password path reference but no secret value. |
-| `app_secret_paths` | Private OpenBao KV v2 path references for generated app and admin secrets. Each app name must match its database consumer's `name`; the database `password_secret` descriptor comes from that record. A mount/path pair can be owned by only one generated secret. |
+| `apps_catalog` | Version 1 shared catalog with app selection, dependencies, and database consumers. |
+| `app_secret_paths` | Per-app OpenBao KV v2 references for generated application and admin credentials. |
 | `proxmox_endpoint` | HTTPS API endpoint without credentials. |
 | `inventory_endpoint`, `inventory_region`, `inventory_bucket`, `inventory_key` | Existing S3-compatible service; key must be `apps/biz/docker/<name>.json`. |
 | `ingress` | Optional routes with guest keys and explicit source CIDRs; each port drives guest TCP rules and published route metadata. |
+
+Each `apps_catalog.database_consumers` entry is an object with `name`, `cluster`,
+`source_area`, and `password_secret` (`mount`, `path`, `field`). It may include
+`extensions` and `connection_limit`. The database password reference contains no
+secret value. An `app_secret_paths` key must match exactly one consumer `name`.
+Each generated secret owns a whole KV v2 record, so its mount/path pair must be
+unique across all app, admin, and database secrets.
+
+Guest memory defaults to 2048 MiB; swap defaults to 512 MiB and must be at least
+one quarter of memory or 256 MiB, whichever is greater.
 
 Guest identity is generated once as `<app-key>-<guest-id>` and reused for the
 hypervisor hostname, inventory key, DNS target, and ingress backend. Placement is

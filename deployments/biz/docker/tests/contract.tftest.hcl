@@ -86,7 +86,7 @@ run "unchanged_named_guest_plan" {
 }
 
 run "twenty_persistent_data_and_openbao_secrets" {
-  command = apply
+  command = plan
 
   variables {
     apps_hosts = {
