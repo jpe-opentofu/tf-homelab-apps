@@ -384,3 +384,11 @@ run "reject_non_http_apt_cache_url" {
   }
   expect_failures = [var.apt_cache_urls]
 }
+
+run "reject_malformed_apt_cache_url" {
+  command = plan
+  variables {
+    apt_cache_urls = ["http://?x"]
+  }
+  expect_failures = [var.apt_cache_urls]
+}

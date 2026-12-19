@@ -104,7 +104,7 @@ data "aws_s3_object" "platform_inventory" {
     }
     postcondition {
       condition = length(try(jsondecode(self.body).cache_proxy_urls.apt_cache, [])) > 0 && alltrue([
-        for url in try(jsondecode(self.body).cache_proxy_urls.apt_cache, []) : can(regex("^https?://[^/]+", url))
+        for url in try(jsondecode(self.body).cache_proxy_urls.apt_cache, []) : can(regex("^https?://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?(/[^?#[:space:]]*)?$", url))
       ])
       error_message = "The platform inventory must list at least one http(s) apt cache URL in cache_proxy_urls.apt_cache."
     }
