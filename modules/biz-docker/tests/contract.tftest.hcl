@@ -49,6 +49,8 @@ run "assigned_guest_inventory_and_firewall" {
       proxmox_virtual_environment_container.apps["apps"].unprivileged &&
       !proxmox_virtual_environment_container.apps["apps"].protection &&
       proxmox_virtual_environment_container.apps["apps"].features[0].nesting &&
+      proxmox_virtual_environment_container.apps["apps"].cpu[0].limit == 2 &&
+      proxmox_virtual_environment_container.apps["apps"].cpu[0].units == 100 &&
     proxmox_virtual_environment_container.apps["apps"].disk[0].datastore_id == "guest-storage")
     error_message = "Only the assigned rebuildable DHCP Docker guest and its storage may be provisioned, with generated identity."
   }
@@ -348,4 +350,28 @@ run "reject_out_of_range_syslog_port" {
     syslog_port_map = { linux = { standard = 10517.5 } }
   }
   expect_failures = [var.syslog_port_map]
+}
+
+# A zero CPU limit means unlimited to Proxmox, so validation rejects it.
+run "reject_unlimited_cpu" {
+  command = plan
+  variables {
+    apps_hosts = {
+      apps = {
+        vm_id            = 700100
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        mac_address      = "02:00:00:00:00:01"
+        tags             = ["twenty"]
+        cpu_cores        = 2
+        cpu_limit        = 0
+        memory_mb        = 4096
+        swap_mb          = 1024
+        disk_gb          = 32
+      }
+    }
+  }
+  expect_failures = [var.apps_hosts]
 }

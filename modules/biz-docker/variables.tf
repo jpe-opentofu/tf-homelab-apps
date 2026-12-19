@@ -10,9 +10,12 @@ variable "apps_hosts" {
     mac_address      = string
     tags             = list(string)
     cpu_cores        = number
-    memory_mb        = optional(number, 2048)
-    swap_mb          = optional(number, 512)
-    disk_gb          = number
+    # CPU caps. Null cpu_limit caps at cpu_cores; 0 would mean unlimited and is rejected.
+    cpu_limit = optional(number)
+    cpu_units = optional(number, 100)
+    memory_mb = optional(number, 2048)
+    swap_mb   = optional(number, 512)
+    disk_gb   = number
     data_mounts = optional(map(object({
       pool              = string
       dataset           = string
@@ -37,6 +40,8 @@ variable "apps_hosts" {
     condition = alltrue([
       for name, h in var.apps_hosts : h.vm_id >= 100 && floor(h.vm_id) == h.vm_id &&
       h.cpu_cores >= 1 && floor(h.cpu_cores) == h.cpu_cores && h.memory_mb >= 512 &&
+      (h.cpu_limit == null ? true : (h.cpu_limit > 0 && h.cpu_limit <= h.cpu_cores)) &&
+      h.cpu_units >= 1 && h.cpu_units <= 10000 && floor(h.cpu_units) == h.cpu_units &&
       floor(h.memory_mb) == h.memory_mb && h.swap_mb >= max(256, ceil(h.memory_mb / 4)) &&
       floor(h.swap_mb) == h.swap_mb && h.disk_gb >= 8 &&
       can(regex("^[a-z]([a-z0-9-]*[a-z0-9])?$", name)) && length("${name}-${h.vm_id}") <= 63 &&

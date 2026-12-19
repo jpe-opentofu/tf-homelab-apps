@@ -11,6 +11,8 @@ resource "proxmox_virtual_environment_container" "apps" {
 
   cpu {
     cores = each.value.cpu_cores
+    limit = coalesce(each.value.cpu_limit, each.value.cpu_cores)
+    units = each.value.cpu_units
   }
   memory {
     dedicated = each.value.memory_mb
