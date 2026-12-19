@@ -13,16 +13,6 @@ variables {
   deployment_key     = "desired-state.json"
   deployment_section = "example_apps"
   network_key        = "example"
-  apps_catalog = {
-    version = 1
-    apps = {
-      twenty = {
-        area           = "biz", enabled = true, role = "twenty", host_group = "twenty",
-        infrastructure = ["biz_docker"], dependencies = []
-      }
-    }
-    dependencies = {}
-  }
 }
 
 # A deployment.json without this deployment's section must fail the plan, never

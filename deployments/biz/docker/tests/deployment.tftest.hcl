@@ -13,16 +13,6 @@ variables {
   deployment_key     = "desired-state.json"
   deployment_section = "example_apps"
   network_key        = "example"
-  apps_catalog = {
-    version = 1
-    apps = {
-      twenty = {
-        area           = "biz", enabled = true, role = "twenty", host_group = "twenty",
-        infrastructure = ["biz_docker"], dependencies = []
-      }
-    }
-    dependencies = {}
-  }
 }
 
 override_data {
@@ -31,6 +21,7 @@ override_data {
     body = <<-JSON
       {
         "domain": "example.test",
+        "apps_catalog": { "version": 1, "dependencies": {}, "apps": { "twenty": { "area": "biz", "enabled": true, "role": "twenty", "host_group": "twenty", "infrastructure": ["biz_docker"], "dependencies": [] } } },
         "nodes": { "node-a": { "role": "apps" } },
         "isolated_networks": { "example": { "vlan": 4001, "cidr": "192.0.2.0/24" } },
         "example_apps": {

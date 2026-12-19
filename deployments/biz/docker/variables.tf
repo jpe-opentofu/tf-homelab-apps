@@ -39,11 +39,6 @@ variable "inventory_key" {
   }
 }
 
-variable "apps_catalog" {
-  description = "Private version 1 apps contract from its protected runtime source; modules/biz-docker enforces its type and rules."
-  type        = any
-}
-
 variable "deployment_bucket" {
   description = "Existing private bucket holding the desired-state object."
   type        = string

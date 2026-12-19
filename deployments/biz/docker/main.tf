@@ -53,8 +53,8 @@ data "aws_s3_object" "deployment" {
 
   lifecycle {
     postcondition {
-      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && can(jsondecode(self.body).isolated_networks[var.network_key].vlan) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes)
-      error_message = "The desired-state object must declare <deployment_section>.hosts, isolated_networks.<network_key>.vlan, domain, and nodes."
+      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && can(jsondecode(self.body).isolated_networks[var.network_key].vlan) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes) && can(jsondecode(self.body).apps_catalog.version)
+      error_message = "The desired-state object must declare <deployment_section>.hosts, isolated_networks.<network_key>.vlan, domain, nodes, and apps_catalog."
     }
   }
 }
@@ -74,7 +74,7 @@ module "biz_docker" {
   ingress          = lookup(local.section, "ingress", [])
   nodes            = { for name, node in local.deployment.nodes : name => { role = node.role } }
   domain           = local.deployment.domain
-  apps_catalog     = var.apps_catalog
+  apps_catalog     = local.deployment.apps_catalog
   inventory_bucket = var.inventory_bucket
   inventory_key    = var.inventory_key
 }

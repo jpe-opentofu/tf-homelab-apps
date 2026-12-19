@@ -20,7 +20,7 @@ deduplicates the result into `stage0` and `stage1`. Unknown selectors, explicitl
 selected disabled apps, unknown references, and invalid ordering fail. There is no
 implicit `all` selection.
 
-Load `apps_catalog` and `deployment_units` from their protected runtime source.
+Load `apps_catalog` (kept in the private desired-state object) and `deployment_units` from their protected runtime source.
 Use the same catalog revision as the deployment workspaces. The selector does not
 replace workspace inputs. With those inputs available through native OpenTofu
 variable configuration, evaluate one scope locally:
@@ -153,10 +153,9 @@ and `network_key`; none has a default. The root takes `domain`, `nodes`, and
 
 Every guest joins the VLAN of the isolated network named by `network_key`; isolated networks stay
 out of the shared CIDR map that other roots trust. The plan fails when the object lacks
-`<deployment_section>.hosts`, `isolated_networks.<network_key>.vlan`, `domain`, or `nodes`; an
-explicit empty `hosts` map is the reviewed way to decommission every guest.
-Workspace variables carry only endpoints, object coordinates, the inventory key,
-and `apps_catalog`. `modules/biz-docker` holds the resources and enforces every
+`<deployment_section>.hosts`, `isolated_networks.<network_key>.vlan`, `domain`, `nodes`, or
+`apps_catalog`; an explicit empty `hosts` map is the reviewed way to decommission every guest.
+Workspace variables carry only endpoints, object coordinates, and the inventory key. `modules/biz-docker` holds the resources and enforces every
 type and rule.
 
 ## Validation
