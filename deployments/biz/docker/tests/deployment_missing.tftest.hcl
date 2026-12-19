@@ -12,7 +12,7 @@ variables {
   deployment_bucket  = "example-desired-state"
   deployment_key     = "desired-state.json"
   deployment_section = "example_apps"
-  vlan_key           = "example"
+  network_key        = "example"
   apps_catalog = {
     version = 1
     apps = {
@@ -30,7 +30,7 @@ variables {
 override_data {
   target = data.aws_s3_object.deployment
   values = {
-    body = "{\"domain\": \"example.test\", \"nodes\": {}, \"vlan_ids\": {}}"
+    body = "{\"domain\": \"example.test\", \"nodes\": {}, \"isolated_networks\": {}}"
   }
 }
 

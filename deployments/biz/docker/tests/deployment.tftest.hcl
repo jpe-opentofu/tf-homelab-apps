@@ -12,7 +12,7 @@ variables {
   deployment_bucket  = "example-desired-state"
   deployment_key     = "desired-state.json"
   deployment_section = "example_apps"
-  vlan_key           = "example"
+  network_key        = "example"
   apps_catalog = {
     version = 1
     apps = {
@@ -32,7 +32,7 @@ override_data {
       {
         "domain": "example.test",
         "nodes": { "node-a": { "role": "apps" } },
-        "vlan_ids": { "example": 4001 },
+        "isolated_networks": { "example": { "vlan": 4001, "cidr": "192.0.2.0/24" } },
         "example_apps": {
           "hosts": { "apps": {
             "vm_id": 700100, "node_name": "node-a",
@@ -57,7 +57,7 @@ run "guests_come_from_deployment_json" {
   }
   assert {
     condition     = local.apps_hosts["apps"].vlan_id == 4001
-    error_message = "Every guest must take the Biz VLAN declared once in vlan_ids."
+    error_message = "Every guest must take the VLAN of the isolated network named by network_key."
   }
 }
 

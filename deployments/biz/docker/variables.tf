@@ -71,11 +71,11 @@ variable "deployment_section" {
   }
 }
 
-variable "vlan_key" {
-  description = "Key in the desired-state object's vlan_ids map naming the VLAN every guest of this deployment joins."
+variable "network_key" {
+  description = "Key in the desired-state object's isolated_networks map naming the network, by its vlan tag, that every guest of this deployment joins."
   type        = string
   validation {
-    condition     = can(regex("^[a-z][a-z0-9_]*$", var.vlan_key))
-    error_message = "The VLAN key must be a lowercase identifier."
+    condition     = can(regex("^[a-z][a-z0-9_]*$", var.network_key))
+    error_message = "The network key must be a lowercase identifier."
   }
 }

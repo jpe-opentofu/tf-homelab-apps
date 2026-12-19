@@ -53,8 +53,8 @@ data "aws_s3_object" "deployment" {
 
   lifecycle {
     postcondition {
-      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && can(jsondecode(self.body).vlan_ids[var.vlan_key]) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes)
-      error_message = "The desired-state object must declare <deployment_section>.hosts, vlan_ids.<vlan_key>, domain, and nodes."
+      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && can(jsondecode(self.body).isolated_networks[var.network_key].vlan) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes)
+      error_message = "The desired-state object must declare <deployment_section>.hosts, isolated_networks.<network_key>.vlan, domain, and nodes."
     }
   }
 }
@@ -62,8 +62,8 @@ data "aws_s3_object" "deployment" {
 locals {
   deployment = jsondecode(data.aws_s3_object.deployment.body)
   section    = local.deployment[var.deployment_section]
-  # Every guest of this deployment joins the one VLAN named by vlan_key.
-  apps_hosts = { for name, host in local.section.hosts : name => merge(host, { vlan_id = local.deployment.vlan_ids[var.vlan_key] }) }
+  # Every guest of this deployment joins the one isolated network named by network_key.
+  apps_hosts = { for name, host in local.section.hosts : name => merge(host, { vlan_id = local.deployment.isolated_networks[var.network_key].vlan }) }
 }
 
 module "biz_docker" {
