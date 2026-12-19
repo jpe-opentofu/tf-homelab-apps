@@ -151,7 +151,8 @@ and `network_key`; none has a default. The root takes `domain`, `nodes`, and
 | `secret_paths` | Optional OpenBao KV v2 path references, in the `app_secret_paths` shape; secrets sharing a mount and path are written as one record |
 | `ingress` | Optional ingress declarations, in the `ingress` shape |
 
-Every guest joins the VLAN of the isolated network named by `network_key`; isolated networks stay out of the shared CIDR map that other roots trust. The plan fails when the object lacks
+Every guest joins the VLAN of the isolated network named by `network_key`; isolated networks stay
+out of the shared CIDR map that other roots trust. The plan fails when the object lacks
 `<deployment_section>.hosts`, `isolated_networks.<network_key>.vlan`, `domain`, or `nodes`; an
 explicit empty `hosts` map is the reviewed way to decommission every guest.
 Workspace variables carry only endpoints, object coordinates, the inventory key,
