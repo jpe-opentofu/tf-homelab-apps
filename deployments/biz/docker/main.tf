@@ -98,9 +98,9 @@ data "aws_s3_object" "platform_inventory" {
     postcondition {
       condition = can(jsondecode(self.body).constants.syslog_port_map.linux) && alltrue([
         for ports in try(values(jsondecode(self.body).constants.syslog_port_map), []) :
-        can(tonumber(ports.standard))
+        try(ports.standard == floor(ports.standard) && ports.standard >= 1 && ports.standard <= 65535, false)
       ])
-      error_message = "The platform inventory must declare a numeric standard syslog port for every family, including linux."
+      error_message = "The platform inventory must declare a standard syslog port (integer 1-65535) for every family, including linux."
     }
   }
 }

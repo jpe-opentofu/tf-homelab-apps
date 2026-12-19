@@ -341,3 +341,11 @@ run "reviewed_empty_assignment_can_decommission" {
     error_message = "An explicit empty assignment must permit a reviewed decommission without an additional allowlist."
   }
 }
+
+run "reject_out_of_range_syslog_port" {
+  command = plan
+  variables {
+    syslog_port_map = { linux = { standard = 10517.5 } }
+  }
+  expect_failures = [var.syslog_port_map]
+}

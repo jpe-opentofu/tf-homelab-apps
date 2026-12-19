@@ -177,7 +177,9 @@ variable "syslog_port_map" {
   description = "Standard syslog frontend ports keyed by platform family."
   type        = map(object({ standard = number }))
   validation {
-    condition     = length(var.syslog_port_map) > 0 && contains(keys(var.syslog_port_map), "linux")
-    error_message = "syslog_port_map must be non-empty and include the linux family."
+    condition = contains(keys(var.syslog_port_map), "linux") && alltrue([
+      for ports in values(var.syslog_port_map) : ports.standard == floor(ports.standard) && ports.standard >= 1 && ports.standard <= 65535
+    ])
+    error_message = "syslog_port_map must include the linux family, and every standard port must be an integer from 1 to 65535."
   }
 }
