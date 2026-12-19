@@ -25,8 +25,8 @@ Workspace inputs locate the private desired-state object and the published inven
 Provider credentials and endpoints come from OpenBao, read as ephemeral values with the
 job's workload-identity token: the Proxmox API record (`PROXMOX_VE_ENDPOINT`,
 `PROXMOX_VE_API_TOKEN`, optional `PROXMOX_VE_INSECURE`) and the object-storage record
-(`S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`). Every input is
-required and has no default.
+(`S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`). Both endpoints must
+be HTTPS base addresses; the plan fails otherwise. Every input is required and has no default.
 
 The desired-state object supplies every environment value:
 

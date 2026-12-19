@@ -33,11 +33,27 @@ provider "vault" {
 ephemeral "vault_kv_secret_v2" "proxmox" {
   mount = var.proxmox_kv_mount
   name  = var.proxmox_secret_path
+
+  lifecycle {
+    # Credentials are only ever sent to an HTTPS base address.
+    postcondition {
+      condition     = can(regex("^https://[a-zA-Z0-9.-]+(:[0-9]+)?/?$", self.data.PROXMOX_VE_ENDPOINT))
+      error_message = "The Proxmox API endpoint must be an HTTPS base address without a path, query, or embedded credentials."
+    }
+  }
 }
 
 ephemeral "vault_kv_secret_v2" "object_storage" {
   mount = var.object_storage_kv_mount
   name  = var.object_storage_secret_path
+
+  lifecycle {
+    # Credentials are only ever sent to an HTTPS base address.
+    postcondition {
+      condition     = can(regex("^https://[a-zA-Z0-9.-]+(:[0-9]+)?/?$", self.data.S3_ENDPOINT))
+      error_message = "The object-storage endpoint must be an HTTPS base address without a path, query, or embedded credentials."
+    }
+  }
 }
 
 provider "proxmox" {

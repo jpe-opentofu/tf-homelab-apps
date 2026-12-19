@@ -1,7 +1,17 @@
 mock_provider "proxmox" {}
 mock_provider "aws" {}
 mock_provider "random" {}
-mock_provider "vault" {}
+mock_provider "vault" {
+  # mock_data also mocks ephemeral reads of the same type.
+  mock_data "vault_kv_secret_v2" {
+    defaults = {
+      data = {
+        PROXMOX_VE_ENDPOINT = "https://pve.example.test:8006/"
+        S3_ENDPOINT         = "https://s3.example.test"
+      }
+    }
+  }
+}
 
 variables {
   inventory_bucket   = "example-inventory"
