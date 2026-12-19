@@ -20,7 +20,8 @@ Workspace inputs locate the private desired-state object and the published inven
 | `deployment_bucket`, `deployment_key` | S3 object holding the desired state. |
 | `deployment_section`, `network_key` | This deployment's section and the isolated network its guests join. |
 | `inventory_bucket`, `inventory_key` | Existing bucket for the published inventory; key must be `apps/biz/docker/<name>.json`. |
-| `proxmox_kv_mount`, `proxmox_secret_path`, `object_storage_kv_mount`, `object_storage_secret_path` | OpenBao KV v2 mount and path of the two provider records below. |
+| `proxmox_kv_mount`, `proxmox_secret_path` | OpenBao KV v2 mount and path of the Proxmox API record below. |
+| `object_storage_kv_mount`, `object_storage_secret_path` | OpenBao KV v2 mount and path of the object-storage record below. |
 
 Provider credentials and endpoints come from OpenBao, read as ephemeral values with the
 job's workload-identity token: the Proxmox API record (`PROXMOX_VE_ENDPOINT`,
