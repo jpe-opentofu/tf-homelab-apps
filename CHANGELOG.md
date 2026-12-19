@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.1.0...v0.2.0) (2026-12-19)
+
+
+### Features
+
+* **biz-docker:** add persistent data and secrets ([#3](https://github.com/jpe-opentofu/tf-homelab-apps/issues/3)) ([6451ba4](https://github.com/jpe-opentofu/tf-homelab-apps/commit/6451ba463a4b3274de594f3354627bad1727cd07))
+* **biz-docker:** read desired state from a private JSON object ([#5](https://github.com/jpe-opentofu/tf-homelab-apps/issues/5)) ([582fafe](https://github.com/jpe-opentofu/tf-homelab-apps/commit/582fafe6b6b7ba21dbb0d0bfef114719d68766cd))
+
 ## 0.1.0 (2026-12-16)
 
 
