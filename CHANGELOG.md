@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.5.0...v0.6.0) (2026-12-19)
+
+
+### Features
+
+* **biz-docker:** publish the platform apt cache URLs ([#12](https://github.com/jpe-opentofu/tf-homelab-apps/issues/12)) ([7ee785f](https://github.com/jpe-opentofu/tf-homelab-apps/commit/7ee785f8a769044c46887482479d90b2304daf9b))
+
+
+### Bug Fixes
+
+* **biz-docker:** create guests with API-token-settable features only ([#13](https://github.com/jpe-opentofu/tf-homelab-apps/issues/13)) ([f98a8b2](https://github.com/jpe-opentofu/tf-homelab-apps/commit/f98a8b21ab4803a4ef98228868093f2f9a161157))
+
 ## [0.5.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.4.0...v0.5.0) (2026-12-19)
 
 
