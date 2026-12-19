@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* **biz-docker:** cap guest CPU time and weight ([#10](https://github.com/jpe-opentofu/tf-homelab-apps/issues/10)) ([57a95e5](https://github.com/jpe-opentofu/tf-homelab-apps/commit/57a95e5baeea584fe2564380d72b8ac5185d442e))
+
 ## [0.4.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.3.0...v0.4.0) (2026-12-19)
 
 
