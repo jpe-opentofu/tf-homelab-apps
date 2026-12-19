@@ -1,5 +1,77 @@
 locals {
   guest_names = { for name, host in var.apps_hosts : name => "${name}-${host.vm_id}" }
+  database_consumers_by_name = {
+    for consumer in var.apps_catalog.database_consumers : consumer.name => consumer
+  }
+
+  app_mount_points = {
+    for app_name, host in var.apps_hosts : app_name => flatten([
+      for data in values(host.data_mounts) : [
+        for mount in values(data.mount_points) : {
+          volume = "${trimsuffix(data.host_path, "/")}/${mount.source_path}"
+          path   = mount.path
+          backup = mount.backup
+        }
+      ]
+    ])
+  }
+
+  app_secret_entries = {
+    for secret in flatten([
+      for app_name, paths in var.app_secret_paths : [
+        for name, descriptor in merge({
+          app_secret                 = paths.app_secret
+          break_glass_admin_password = paths.break_glass_admin_password
+          secondary_admin_password   = paths.secondary_admin_password
+          }, {
+          password_secret = local.database_consumers_by_name[app_name].password_secret
+          }) : {
+          key    = "${app_name}/${name}"
+          mount  = descriptor.mount
+          path   = descriptor.path
+          field  = descriptor.field
+          length = 64
+        }
+      ]
+    ]) : secret.key => secret
+  }
+
+  app_secret_refs = {
+    for app_name, paths in var.app_secret_paths : app_name => merge(paths, {
+      password_secret = local.database_consumers_by_name[app_name].password_secret
+    })
+  }
+
+  storage_datasets = {
+    for entry in flatten([
+      for app_name, host in var.apps_hosts : [
+        for name, data in host.data_mounts : {
+          key               = "${app_name}/${name}"
+          app               = app_name
+          name              = name
+          node              = host.node_name
+          pool              = data.pool
+          dataset           = data.dataset
+          mountpoint        = data.host_path
+          quota             = data.quota
+          properties        = data.properties
+          snapshot_template = data.snapshot_template
+          replicated        = data.replicated
+        }
+      ]
+      ]) : entry.key => {
+      app               = entry.app
+      name              = entry.name
+      node              = entry.node
+      pool              = entry.pool
+      dataset           = entry.dataset
+      mountpoint        = entry.mountpoint
+      quota             = entry.quota
+      properties        = entry.properties
+      snapshot_template = entry.snapshot_template
+      replicated        = entry.replicated
+    }
+  }
 
   inventory = {
     containers = {
@@ -14,11 +86,14 @@ locals {
         ansible_connection = "community.proxmox.proxmox_pct_remote"
         ansible_pct_vmid   = proxmox_virtual_environment_container.apps[name].vm_id
         proxmox_vmid       = proxmox_virtual_environment_container.apps[name].vm_id
+        storage_mounts     = local.app_mount_points[name]
+        secret_paths       = try(local.app_secret_refs[name], {})
       }
     }
-    nodes        = { for name, node in var.nodes : name => node if contains([for host in values(var.apps_hosts) : host.node_name], name) }
-    domain       = var.domain
-    apps_catalog = var.apps_catalog
+    storage_datasets = local.storage_datasets
+    nodes            = { for name, node in var.nodes : name => node if contains([for host in values(var.apps_hosts) : host.node_name], name) }
+    domain           = var.domain
+    apps_catalog     = var.apps_catalog
     ingress = [for route in var.ingress : {
       name     = route.name
       hostname = route.hostname

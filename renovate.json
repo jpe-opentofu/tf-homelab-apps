@@ -1,4 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"]
+  "extends": ["config:recommended"],
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Update exact OpenTofu provider pins and their lock file together.",
+      "matchManagers": ["terraform"],
+      "matchDatasources": ["terraform-provider"],
+      "matchPackageNames": [
+        "bpg/proxmox",
+        "hashicorp/aws",
+        "hashicorp/random",
+        "hashicorp/vault"
+      ],
+      "groupName": "OpenTofu providers",
+      "rangeStrategy": "replace"
+    }
+  ]
 }

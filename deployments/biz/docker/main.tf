@@ -12,6 +12,14 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.75.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "3.9.1"
+    }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "5.13.0"
+    }
   }
 }
 
@@ -33,6 +41,9 @@ provider "aws" {
     s3 = var.inventory_endpoint
   }
 }
+
+# Terrakube supplies OpenBao-compatible Vault credentials through VAULT_* env vars.
+provider "vault" {}
 
 resource "proxmox_virtual_environment_container" "apps" {
   for_each = var.apps_hosts
@@ -82,6 +93,15 @@ resource "proxmox_virtual_environment_container" "apps" {
     vlan_id     = each.value.vlan_id
     mac_address = each.value.mac_address
     firewall    = true
+  }
+
+  dynamic "mount_point" {
+    for_each = local.app_mount_points[each.key]
+    content {
+      volume = mount_point.value.volume
+      path   = mount_point.value.path
+      backup = mount_point.value.backup
+    }
   }
   lifecycle {
     precondition {
