@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.3.0...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* **biz-docker:** publish the platform syslog frontend ports ([#8](https://github.com/jpe-opentofu/tf-homelab-apps/issues/8)) ([600d69d](https://github.com/jpe-opentofu/tf-homelab-apps/commit/600d69d01d56edd04b0b0d6ce9bcab64273dfd84))
+
 ## [0.3.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.2.0...v0.3.0) (2026-12-19)
 
 
