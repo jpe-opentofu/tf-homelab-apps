@@ -12,6 +12,14 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.75.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "3.9.1"
+    }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "5.13.0"
+    }
   }
 }
 
@@ -33,6 +41,9 @@ provider "aws" {
     s3 = var.inventory_endpoint
   }
 }
+
+# Terrakube supplies OpenBao-compatible Vault credentials through VAULT_* env vars.
+provider "vault" {}
 
 resource "proxmox_virtual_environment_container" "apps" {
   for_each = var.apps_hosts
@@ -83,7 +94,10 @@ resource "proxmox_virtual_environment_container" "apps" {
     mac_address = each.value.mac_address
     firewall    = true
   }
+
   lifecycle {
+    ignore_changes = [mount_point]
+
     precondition {
       condition     = contains(keys(var.nodes), each.value.node_name)
       error_message = "Every managed guest must reference a supplied inventory node."

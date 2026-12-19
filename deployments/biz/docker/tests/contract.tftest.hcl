@@ -1,5 +1,7 @@
 mock_provider "proxmox" {}
 mock_provider "aws" {}
+mock_provider "random" {}
+mock_provider "vault" {}
 
 variables {
   proxmox_endpoint   = "https://hypervisor.example.test:8006/"
@@ -16,7 +18,6 @@ variables {
       template_file_id = "templates:vztmpl/debian.tar.zst"
       datastore_id     = "guest-storage"
       bridge           = "vmbr0"
-      vlan_id          = 123
       mac_address      = "02:00:00:00:00:01"
       tags             = ["twenty"]
       cpu_cores        = 2
@@ -84,10 +85,178 @@ run "unchanged_named_guest_plan" {
   }
 }
 
+run "twenty_persistent_data_and_openbao_secrets" {
+  command = plan
+
+  variables {
+    apps_hosts = {
+      twenty = {
+        vm_id            = 700200
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        mac_address      = "02:00:00:00:00:01"
+        tags             = ["twenty"]
+        cpu_cores        = 2
+        memory_mb        = 2048
+        swap_mb          = 512
+        disk_gb          = 32
+        data_mounts = {
+          persistent = {
+            pool              = "example-pool"
+            dataset           = "test/twenty-data"
+            host_path         = "/example-pool/test/twenty-data"
+            quota             = "50G"
+            properties        = { "com.sun:auto-snapshot" = "true" }
+            snapshot_template = "critical"
+            replicated        = true
+            mount_points = {
+              local_storage = { source_path = "storage", path = "/var/lib/twenty/storage" }
+              valkey_aof    = { source_path = "valkey", path = "/var/lib/valkey" }
+              compose       = { source_path = "compose", path = "/opt/twenty" }
+            }
+          }
+        }
+      }
+    }
+    ingress = []
+    app_secret_paths = {
+      twenty = {
+        app_secret                 = { mount = "apps", path = "test/twenty/app", field = "APP_SECRET" }
+        break_glass_admin_password = { mount = "apps", path = "test/twenty/break-glass", field = "password" }
+        secondary_admin_password   = { mount = "apps", path = "test/twenty/secondary-admin", field = "password" }
+        database_password          = { mount = "apps", path = "test/twenty/database", field = "password" }
+      }
+    }
+    apps_catalog = {
+      version = 1
+      apps = {
+        twenty = {
+          area           = "biz"
+          enabled        = true
+          role           = "twenty"
+          host_group     = "twenty"
+          infrastructure = ["biz_docker"]
+          dependencies   = []
+          hostname_label = "synthetic-crm"
+          auth = {
+            provider     = "synthetic-auth"
+            policy       = "synthetic-ui"
+            bypass_paths = ["/api", "/healthz"]
+          }
+          monitoring = {
+            probe = { path = "/healthz", expect_status = 200 }
+          }
+        }
+      }
+      dependencies = {}
+      areas = {
+        biz = {
+          opentofu = { repo = "synthetic-opentofu", root = "deployments/synthetic/docker" }
+          ansible  = { repo = "synthetic-ansible" }
+        }
+      }
+      database_consumers = [{
+        name             = "twenty"
+        cluster          = "postgres-test"
+        source_area      = "test"
+        password_secret  = { service = "postgres", instance = "synthetic-twenty", access = "rw", kind = "database_password" }
+        extensions       = ["citext"]
+        connection_limit = 20
+      }]
+    }
+  }
+
+  assert {
+    condition = (
+      proxmox_virtual_environment_container.apps["twenty"].memory[0].dedicated == 2048 &&
+      proxmox_virtual_environment_container.apps["twenty"].memory[0].swap == 512 &&
+      length(proxmox_virtual_environment_container.apps["twenty"].mount_point) == 0 &&
+      length(output.ansible_inventory.containers["twenty-700200"].storage_mounts) == 3 &&
+      alltrue([for mount in output.ansible_inventory.containers["twenty-700200"].storage_mounts : !mount.backup]) &&
+      anytrue([for mount in output.ansible_inventory.containers["twenty-700200"].storage_mounts : mount.path == "/var/lib/valkey" && mount.volume == "/example-pool/test/twenty-data/valkey"])
+    )
+    error_message = "Twenty must start at 2048 MiB plus standard swap, leave Proxmox mount points unmanaged, and publish three host-directory mounts with backups disabled by default."
+  }
+
+  assert {
+    condition = (
+      length(aws_s3_object.inventory.content) > 0 &&
+      output.ansible_inventory.storage_datasets["twenty/persistent"].dataset == "test/twenty-data" &&
+      output.ansible_inventory.storage_datasets["twenty/persistent"].snapshot_template == "critical" &&
+      output.ansible_inventory.storage_datasets["twenty/persistent"].replicated &&
+      jsonencode(output.ansible_inventory.apps_catalog.database_consumers) == jsonencode(var.apps_catalog.database_consumers) &&
+      output.ansible_inventory.apps_catalog.database_consumers[0].extensions[0] == "citext" &&
+      output.ansible_inventory.apps_catalog.database_consumers[0].connection_limit == 20 &&
+      output.ansible_inventory.apps_catalog.apps.twenty.hostname_label == "synthetic-crm" &&
+      output.ansible_inventory.apps_catalog.apps.twenty.auth.provider == "synthetic-auth" &&
+      output.ansible_inventory.apps_catalog.apps.twenty.auth.bypass_paths[1] == "/healthz" &&
+      output.ansible_inventory.apps_catalog.apps.twenty.monitoring.probe.expect_status == 200 &&
+      output.ansible_inventory.apps_catalog.areas.biz.opentofu.repo == "synthetic-opentofu" &&
+      output.ansible_inventory.apps_catalog.areas.biz.ansible.repo == "synthetic-ansible" &&
+      output.ansible_inventory.containers["twenty-700200"].secret_paths.password_secret.path == "test/twenty/database" &&
+      !can(output.ansible_inventory.containers["twenty-700200"].secret_paths.password_secret.value)
+    )
+    error_message = "Inventory must publish the dataset/replication contract and secret references without any generated secret value."
+  }
+
+  assert {
+    condition = (
+      length(random_password.app) == 4 &&
+      random_password.app["twenty/app_secret"].length == 64 &&
+      !random_password.app["twenty/app_secret"].special &&
+      vault_kv_secret_v2.app["twenty/app_secret"].name == "test/twenty/app" &&
+      vault_kv_secret_v2.app["twenty/password_secret"].mount == "apps" &&
+      vault_kv_secret_v2.app["twenty/password_secret"].name == "test/twenty/database" &&
+      vault_kv_secret_v2.app["twenty/break_glass_admin_password"].name == "test/twenty/break-glass" &&
+      vault_kv_secret_v2.app["twenty/secondary_admin_password"].name == "test/twenty/secondary-admin" &&
+      vault_kv_secret_v2.app["twenty/password_secret"].disable_read &&
+      vault_kv_secret_v2.app["twenty/password_secret"].data_json_wo_version == 1
+    )
+    error_message = "All four credentials must be generated and written to their configured OpenBao KV v2 fields."
+  }
+}
+
 run "reject_missing_parent_node" {
   command = plan
   variables { nodes = {} }
   expect_failures = [proxmox_virtual_environment_container.apps]
+}
+
+run "reject_secret_record_path_collision" {
+  command = plan
+  variables {
+    app_secret_paths = {
+      apps = {
+        app_secret                 = { mount = "apps", path = "test/shared", field = "APP_SECRET" }
+        break_glass_admin_password = { mount = "apps", path = "test/apps/break-glass", field = "password" }
+        secondary_admin_password   = { mount = "apps", path = "test/apps/secondary", field = "password" }
+        database_password          = { mount = "apps", path = "test/shared", field = "password" }
+      }
+    }
+    apps_catalog = {
+      version = 1
+      apps = {
+        apps = {
+          area           = "test"
+          enabled        = true
+          role           = "apps"
+          host_group     = "twenty"
+          infrastructure = ["biz_docker"]
+          dependencies   = []
+        }
+      }
+      dependencies = {}
+      database_consumers = [{
+        name            = "apps"
+        cluster         = "postgres-test"
+        source_area     = "test"
+        password_secret = { service = "postgres", instance = "synthetic-apps", access = "rw", kind = "database_password" }
+      }]
+    }
+  }
+  expect_failures = [var.app_secret_paths]
 }
 
 run "explicit_provider_route_options_remain_supported" {
