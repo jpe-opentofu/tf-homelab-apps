@@ -120,9 +120,9 @@ run "twenty_persistent_data_and_openbao_secrets" {
     ingress = []
     app_secret_paths = {
       twenty = {
-        app_secret                 = { mount = "apps", path = "test/twenty/app", field = "APP_SECRET" }
-        break_glass_admin_password = { mount = "apps", path = "test/twenty/break-glass", field = "password" }
-        secondary_admin_password   = { mount = "apps", path = "test/twenty/secondary-admin", field = "password" }
+        app_secret                 = { mount = "apps", path = "test/twenty/main", field = "APP_SECRET" }
+        break_glass_admin_password = { mount = "apps", path = "test/twenty/main", field = "break_glass_admin_password" }
+        secondary_admin_password   = { mount = "apps", path = "test/twenty/main", field = "secondary_admin_password" }
         database_password          = { mount = "apps", path = "test/twenty/database", field = "password" }
       }
     }
@@ -203,13 +203,12 @@ run "twenty_persistent_data_and_openbao_secrets" {
       length(random_password.app) == 4 &&
       random_password.app["twenty/app_secret"].length == 64 &&
       !random_password.app["twenty/app_secret"].special &&
-      vault_kv_secret_v2.app["twenty/app_secret"].name == "test/twenty/app" &&
-      vault_kv_secret_v2.app["twenty/password_secret"].mount == "apps" &&
-      vault_kv_secret_v2.app["twenty/password_secret"].name == "test/twenty/database" &&
-      vault_kv_secret_v2.app["twenty/break_glass_admin_password"].name == "test/twenty/break-glass" &&
-      vault_kv_secret_v2.app["twenty/secondary_admin_password"].name == "test/twenty/secondary-admin" &&
-      vault_kv_secret_v2.app["twenty/password_secret"].disable_read &&
-      vault_kv_secret_v2.app["twenty/password_secret"].data_json_wo_version == 1
+      length(vault_kv_secret_v2.app) == 2 &&
+      vault_kv_secret_v2.app["apps/test/twenty/main"].name == "test/twenty/main" &&
+      vault_kv_secret_v2.app["apps/test/twenty/database"].mount == "apps" &&
+      vault_kv_secret_v2.app["apps/test/twenty/database"].name == "test/twenty/database" &&
+      vault_kv_secret_v2.app["apps/test/twenty/main"].disable_read &&
+      vault_kv_secret_v2.app["apps/test/twenty/database"].data_json_wo_version == 1
     )
     error_message = "All four credentials must be generated and written to their configured OpenBao KV v2 fields."
   }
@@ -221,7 +220,7 @@ run "reject_missing_parent_node" {
   expect_failures = [proxmox_virtual_environment_container.apps]
 }
 
-run "reject_secret_record_path_collision" {
+run "reject_secret_field_collision" {
   command = plan
   variables {
     app_secret_paths = {
@@ -229,7 +228,7 @@ run "reject_secret_record_path_collision" {
         app_secret                 = { mount = "apps", path = "test/shared", field = "APP_SECRET" }
         break_glass_admin_password = { mount = "apps", path = "test/apps/break-glass", field = "password" }
         secondary_admin_password   = { mount = "apps", path = "test/apps/secondary", field = "password" }
-        database_password          = { mount = "apps", path = "test/shared", field = "password" }
+        database_password          = { mount = "apps", path = "test/shared", field = "APP_SECRET" }
       }
     }
     apps_catalog = {

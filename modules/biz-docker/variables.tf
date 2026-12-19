@@ -136,16 +136,12 @@ variable "app_secret_paths" {
   validation {
     condition = length(toset(flatten([
       for paths in values(var.app_secret_paths) : [
-        for secret in [paths.app_secret, paths.break_glass_admin_password, paths.secondary_admin_password, paths.database_password] :
-        jsonencode([secret.mount, secret.path])
+        for secret in values(paths) : jsonencode([secret.mount, secret.path, secret.field])
       ]
       ]))) == length(flatten([
-      for paths in values(var.app_secret_paths) : [
-        for secret in [paths.app_secret, paths.break_glass_admin_password, paths.secondary_admin_password, paths.database_password] :
-        jsonencode([secret.mount, secret.path])
-      ]
+      for paths in values(var.app_secret_paths) : values(paths)
     ]))
-    error_message = "Each generated secret must own a unique OpenBao KV v2 mount and path across all apps."
+    error_message = "Each generated secret must own a unique OpenBao KV v2 mount, path and field across all apps."
   }
 }
 
