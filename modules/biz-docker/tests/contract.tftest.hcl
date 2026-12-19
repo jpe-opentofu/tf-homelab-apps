@@ -124,6 +124,7 @@ run "twenty_persistent_data_and_openbao_secrets" {
         break_glass_admin_password = { mount = "apps", path = "test/twenty/main", field = "break_glass_admin_password" }
         secondary_admin_password   = { mount = "apps", path = "test/twenty/main", field = "secondary_admin_password" }
         database_password          = { mount = "apps", path = "test/twenty/database", field = "password" }
+        encryption_key             = { mount = "apps", path = "test/twenty/main", field = "ENCRYPTION_KEY" }
       }
     }
     apps_catalog = {
@@ -200,10 +201,12 @@ run "twenty_persistent_data_and_openbao_secrets" {
 
   assert {
     condition = (
-      length(random_password.app) == 4 &&
+      length(random_password.app) == 5 &&
       random_password.app["twenty/app_secret"].length == 64 &&
       !random_password.app["twenty/app_secret"].special &&
       length(vault_kv_secret_v2.app) == 2 &&
+      length(local.app_secret_records["apps/test/twenty/main"]) == 4 &&
+      random_password.app["twenty/encryption_key"].length == 64 &&
       vault_kv_secret_v2.app["apps/test/twenty/main"].name == "test/twenty/main" &&
       vault_kv_secret_v2.app["apps/test/twenty/database"].mount == "apps" &&
       vault_kv_secret_v2.app["apps/test/twenty/database"].name == "test/twenty/database" &&

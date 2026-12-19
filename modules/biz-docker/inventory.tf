@@ -21,13 +21,14 @@ locals {
           break_glass_admin_password = paths.break_glass_admin_password
           secondary_admin_password   = paths.secondary_admin_password
           password_secret            = paths.database_password
+          encryption_key             = paths.encryption_key
           } : {
           key    = "${app_name}/${name}"
           mount  = descriptor.mount
           path   = descriptor.path
           field  = descriptor.field
           length = 64
-        }
+        } if descriptor != null
       ]
     ]) : secret.key => secret
   }
@@ -38,12 +39,13 @@ locals {
   }
 
   app_secret_refs = {
-    for app_name, paths in var.app_secret_paths : app_name => {
+    for app_name, paths in var.app_secret_paths : app_name => { for name, ref in {
       app_secret                 = paths.app_secret
       break_glass_admin_password = paths.break_glass_admin_password
       secondary_admin_password   = paths.secondary_admin_password
       password_secret            = paths.database_password
-    }
+      encryption_key             = paths.encryption_key
+    } : name => ref if ref != null }
   }
 
   storage_datasets = {
