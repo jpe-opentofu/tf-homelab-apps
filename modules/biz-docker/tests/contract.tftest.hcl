@@ -209,7 +209,8 @@ run "twenty_persistent_data_and_openbao_secrets" {
       vault_kv_secret_v2.app["apps/test/twenty/database"].mount == "apps" &&
       vault_kv_secret_v2.app["apps/test/twenty/database"].name == "test/twenty/database" &&
       vault_kv_secret_v2.app["apps/test/twenty/main"].disable_read &&
-      vault_kv_secret_v2.app["apps/test/twenty/database"].data_json_wo_version == 1
+      vault_kv_secret_v2.app["apps/test/twenty/database"].data_json_wo_version > 0 &&
+      vault_kv_secret_v2.app["apps/test/twenty/main"].data_json_wo_version != vault_kv_secret_v2.app["apps/test/twenty/database"].data_json_wo_version
     )
     error_message = "All four credentials must be generated and written to their configured OpenBao KV v2 fields."
   }

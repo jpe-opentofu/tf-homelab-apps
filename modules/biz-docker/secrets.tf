@@ -24,7 +24,8 @@ resource "vault_kv_secret_v2" "app" {
   data_json_wo = jsonencode({
     for secret in each.value : secret.field => random_password.app[secret.key].result
   })
-  data_json_wo_version = 1
+  # Write-only data is resent only when this changes, so it tracks the record's field set.
+  data_json_wo_version = parseint(substr(sha256(join(",", sort([for secret in each.value : secret.field]))), 0, 8), 16)
 
   lifecycle {
     prevent_destroy = true

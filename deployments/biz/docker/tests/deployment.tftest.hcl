@@ -34,7 +34,7 @@ override_data {
           } },
           "ingress": [{ "name": "twenty", "host": "apps", "hostname": "crm", "group": "biz",
             "port": 3000, "sso": true, "public": false, "source_cidrs": ["192.0.2.0/24"] }]
-        } } }
+        }
       }
     JSON
   }
