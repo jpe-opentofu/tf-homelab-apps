@@ -26,10 +26,10 @@ resource "proxmox_virtual_environment_container" "apps" {
     template_file_id = each.value.template_file_id
     type             = "debian"
   }
+  # An API token may set only nesting at create time; keyctl and fuse are
+  # root@pam-only, so the node converge applies them and drift is ignored here.
   features {
     nesting = true
-    keyctl  = true
-    fuse    = true
   }
   initialization {
     hostname = local.guest_names[each.key]
@@ -51,7 +51,7 @@ resource "proxmox_virtual_environment_container" "apps" {
   }
 
   lifecycle {
-    ignore_changes = [mount_point]
+    ignore_changes = [features, mount_point]
 
     precondition {
       condition     = contains(keys(var.nodes), each.value.node_name)
