@@ -20,7 +20,7 @@ Workspace inputs locate the private desired-state object, source platform invent
 | `deployment_bucket`, `deployment_key` | S3 object holding the desired state. |
 | `deployment_section`, `network_key` | This deployment's section and the isolated network its guests join. |
 | `inventory_bucket`, `inventory_key` | Existing bucket for the published inventory; key must be `apps/biz/docker/<name>.json`. |
-| `platform_inventory_key` | Object key of the platform inventory in `inventory_bucket`, which supplies syslog frontend ports. |
+| `platform_inventory_key` | Object key of the platform inventory in `inventory_bucket`, which supplies syslog frontend ports and apt cache URLs. |
 | `proxmox_kv_mount`, `proxmox_secret_path` | OpenBao KV v2 mount and path of the Proxmox API record below. |
 | `object_storage_kv_mount`, `object_storage_secret_path` | OpenBao KV v2 mount and path of the object-storage record below. |
 
@@ -105,6 +105,7 @@ The inventory also publishes these platform constants:
 | Field | Contract |
 | --- | --- |
 | `constants.syslog_port_map` | Standard syslog frontend ports by family, including `linux`; high ports are omitted. |
+| `cache_proxy_urls.apt_cache` | Platform apt cache URLs in probe order; guests install packages only through them. |
 
 Credential-free checks from this directory:
 

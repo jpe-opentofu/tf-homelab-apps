@@ -10,8 +10,9 @@ variables {
     linux = { standard = 10517 }
     unifi = { standard = 10514 }
   }
-  domain = "example.test"
-  nodes  = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
+  apt_cache_urls = ["http://cache-a.example.test:3142"]
+  domain         = "example.test"
+  nodes          = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
   apps_hosts = {
     apps = {
       vm_id            = 700100
@@ -374,4 +375,12 @@ run "reject_unlimited_cpu" {
     }
   }
   expect_failures = [var.apps_hosts]
+}
+
+run "reject_non_http_apt_cache_url" {
+  command = plan
+  variables {
+    apt_cache_urls = ["cache-a.example.test:3142"]
+  }
+  expect_failures = [var.apt_cache_urls]
 }
