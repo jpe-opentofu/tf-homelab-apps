@@ -28,3 +28,14 @@ run "reject_deployment_without_this_section" {
   command         = plan
   expect_failures = [data.aws_s3_object.deployment]
 }
+
+run "reject_null_vlan" {
+  command = plan
+  override_data {
+    target = data.aws_s3_object.deployment
+    values = {
+      body = "{\"domain\": \"example.test\", \"nodes\": {}, \"isolated_networks\": {\"example\": {\"vlan\": null, \"cidr\": \"192.0.2.0/24\"}}, \"apps_catalog\": {\"version\": 1, \"apps\": {}, \"dependencies\": {}}, \"example_apps\": {\"hosts\": {}}}"
+    }
+  }
+  expect_failures = [data.aws_s3_object.deployment]
+}

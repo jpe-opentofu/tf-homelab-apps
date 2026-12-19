@@ -53,8 +53,8 @@ data "aws_s3_object" "deployment" {
 
   lifecycle {
     postcondition {
-      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && can(jsondecode(self.body).isolated_networks[var.network_key].vlan) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes) && can(jsondecode(self.body).apps_catalog.version)
-      error_message = "The desired-state object must declare <deployment_section>.hosts, isolated_networks.<network_key>.vlan, domain, nodes, and apps_catalog."
+      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && try(jsondecode(self.body).isolated_networks[var.network_key].vlan >= 1 && jsondecode(self.body).isolated_networks[var.network_key].vlan <= 4094, false) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes) && can(jsondecode(self.body).apps_catalog.version)
+      error_message = "The desired-state object must declare <deployment_section>.hosts, isolated_networks.<network_key>.vlan (1-4094), domain, nodes, and apps_catalog."
     }
   }
 }

@@ -1,4 +1,6 @@
-# Resources moved into modules/biz-docker keep their state.
+# Resources moved into modules/biz-docker keep their state. The OpenBao records
+# are now keyed by mount and path, one per record, so they have no earlier
+# instance to move.
 moved {
   from = proxmox_virtual_environment_container.apps
   to   = module.biz_docker.proxmox_virtual_environment_container.apps
@@ -22,9 +24,4 @@ moved {
 moved {
   from = random_password.app
   to   = module.biz_docker.random_password.app
-}
-
-moved {
-  from = vault_kv_secret_v2.app
-  to   = module.biz_docker.vault_kv_secret_v2.app
 }
