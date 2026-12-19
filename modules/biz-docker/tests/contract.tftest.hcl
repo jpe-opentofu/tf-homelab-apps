@@ -6,8 +6,12 @@ mock_provider "vault" {}
 variables {
   inventory_bucket = "example-inventory"
   inventory_key    = "apps/biz/docker/inventory.json"
-  domain           = "example.test"
-  nodes            = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
+  syslog_port_map = {
+    linux = { standard = 10517 }
+    unifi = { standard = 10514 }
+  }
+  domain = "example.test"
+  nodes  = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
   apps_hosts = {
     apps = {
       vm_id            = 700100
@@ -336,4 +340,12 @@ run "reviewed_empty_assignment_can_decommission" {
     condition     = length(proxmox_virtual_environment_container.apps) == 0 && length(output.ansible_inventory.containers) == 0
     error_message = "An explicit empty assignment must permit a reviewed decommission without an additional allowlist."
   }
+}
+
+run "reject_out_of_range_syslog_port" {
+  command = plan
+  variables {
+    syslog_port_map = { linux = { standard = 10517.5 } }
+  }
+  expect_failures = [var.syslog_port_map]
 }

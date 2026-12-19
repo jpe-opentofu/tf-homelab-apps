@@ -90,9 +90,25 @@ data "aws_s3_object" "deployment" {
   }
 }
 
+data "aws_s3_object" "platform_inventory" {
+  bucket = var.inventory_bucket
+  key    = var.platform_inventory_key
+
+  lifecycle {
+    postcondition {
+      condition = can(jsondecode(self.body).constants.syslog_port_map.linux) && alltrue([
+        for ports in try(values(jsondecode(self.body).constants.syslog_port_map), []) :
+        try(ports.standard == floor(ports.standard) && ports.standard >= 1 && ports.standard <= 65535, false)
+      ])
+      error_message = "The platform inventory must declare a standard syslog port (integer 1-65535) for every family, including linux."
+    }
+  }
+}
+
 locals {
-  deployment = jsondecode(data.aws_s3_object.deployment.body)
-  section    = local.deployment[var.deployment_section]
+  deployment         = jsondecode(data.aws_s3_object.deployment.body)
+  platform_inventory = jsondecode(data.aws_s3_object.platform_inventory.body)
+  section            = local.deployment[var.deployment_section]
   # Every guest of this deployment joins the one isolated network named by network_key.
   apps_hosts = { for name, host in local.section.hosts : name => merge(host, { vlan_id = local.deployment.isolated_networks[var.network_key].vlan }) }
 }
@@ -108,6 +124,7 @@ module "biz_docker" {
   apps_catalog     = local.deployment.apps_catalog
   inventory_bucket = var.inventory_bucket
   inventory_key    = var.inventory_key
+  syslog_port_map  = { for family, ports in local.platform_inventory.constants.syslog_port_map : family => { standard = ports.standard } }
 }
 
 output "ansible_inventory" {

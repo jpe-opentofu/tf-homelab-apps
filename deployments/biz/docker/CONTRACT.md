@@ -13,13 +13,14 @@ map. Existing guests require a separately reviewed ownership transfer before
 import, with their prior state ownership removed. Do not apply two states to the
 same guest.
 
-Workspace inputs locate the private desired-state object and the published inventory:
+Workspace inputs locate the private desired-state object, source platform inventory, and published inventory:
 
 | Input | Contract |
 | --- | --- |
 | `deployment_bucket`, `deployment_key` | S3 object holding the desired state. |
 | `deployment_section`, `network_key` | This deployment's section and the isolated network its guests join. |
 | `inventory_bucket`, `inventory_key` | Existing bucket for the published inventory; key must be `apps/biz/docker/<name>.json`. |
+| `platform_inventory_key` | Object key of the platform inventory in `inventory_bucket`, which supplies syslog frontend ports. |
 | `proxmox_kv_mount`, `proxmox_secret_path` | OpenBao KV v2 mount and path of the Proxmox API record below. |
 | `object_storage_kv_mount`, `object_storage_secret_path` | OpenBao KV v2 mount and path of the object-storage record below. |
 
@@ -91,13 +92,19 @@ ports from their declared sources; outbound traffic is accepted. The existing `p
 transport reaches guests through the parent node and needs no guest SSH password.
 
 The inventory publishes `containers`, `storage_datasets`, scoped `nodes`,
-`domain`, `apps_catalog`, and `ingress`. Container `ip` and `fqdn` are DNS names;
+`domain`, `apps_catalog`, `constants`, and `ingress`. Container `ip` and `fqdn` are DNS names;
 `vmid`, `proxmox_vmid`, and
 `ansible_pct_vmid` agree. Tags provide catalog group membership. Every enabled
 app and dependency assigned to `biz_docker` must have a matching guest tag.
 Publishing route metadata does not configure Traefik or DNS. An upstream
 consumer must explicitly ingest this dedicated inventory object before routes
 are live; this root does not claim or implement that shared integration.
+
+The inventory also publishes these platform constants:
+
+| Field | Contract |
+| --- | --- |
+| `constants.syslog_port_map` | Standard syslog frontend ports by family, including `linux`; high ports are omitted. |
 
 Credential-free checks from this directory:
 

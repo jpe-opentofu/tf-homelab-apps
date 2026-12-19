@@ -52,6 +52,15 @@ variable "inventory_key" {
   }
 }
 
+variable "platform_inventory_key" {
+  description = "Object key of the platform inventory in inventory_bucket."
+  type        = string
+  validation {
+    condition     = trimspace(var.platform_inventory_key) != ""
+    error_message = "A platform inventory object key is required."
+  }
+}
+
 variable "deployment_bucket" {
   description = "Existing private bucket holding the desired-state object."
   type        = string
