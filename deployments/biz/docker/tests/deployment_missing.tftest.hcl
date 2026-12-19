@@ -6,8 +6,12 @@ mock_provider "vault" {
   mock_data "vault_kv_secret_v2" {
     defaults = {
       data = {
-        PROXMOX_VE_ENDPOINT = "https://pve.example.test:8006/"
-        S3_ENDPOINT         = "https://s3.example.test"
+        PROXMOX_VE_ENDPOINT  = "https://pve.example.test:8006/"
+        PROXMOX_VE_API_TOKEN = "example-api-token"
+        S3_ENDPOINT          = "https://s3.example.test"
+        S3_REGION            = "example-region"
+        S3_ACCESS_KEY_ID     = "example-access-key"
+        S3_SECRET_ACCESS_KEY = "example-secret-key"
       }
     }
   }
