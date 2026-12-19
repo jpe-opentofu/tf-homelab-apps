@@ -4,9 +4,6 @@ mock_provider "random" {}
 mock_provider "vault" {}
 
 variables {
-  proxmox_endpoint   = "https://hypervisor.example.test:8006/"
-  inventory_endpoint = "https://objects.example.test"
-  inventory_region   = "us-east-1"
   inventory_bucket   = "example-inventory"
   inventory_key      = "apps/biz/docker/inventory.json"
   deployment_bucket  = "example-desired-state"
@@ -50,10 +47,4 @@ run "guests_come_from_deployment_json" {
     condition     = local.apps_hosts["apps"].vlan_id == 4001
     error_message = "Every guest must take the VLAN of the isolated network named by network_key."
   }
-}
-
-run "reject_endpoint_with_api_path" {
-  command = plan
-  variables { proxmox_endpoint = "https://hypervisor.example.test:8006/api2/json" }
-  expect_failures = [var.proxmox_endpoint]
 }

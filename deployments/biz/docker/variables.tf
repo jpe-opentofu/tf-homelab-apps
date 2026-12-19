@@ -1,24 +1,25 @@
-variable "proxmox_endpoint" {
-  description = "Private HTTPS API endpoint. Credentials arrive through PROXMOX_VE_* environment variables."
+variable "proxmox_kv_mount" {
+  description = "OpenBao KV v2 mount holding the Proxmox API credentials."
   type        = string
-  validation {
-    condition     = can(regex("^https://[a-zA-Z0-9.-]+(:[0-9]+)?/?$", var.proxmox_endpoint))
-    error_message = "The API endpoint must be an HTTPS base address without a path, query, or embedded credentials."
-  }
+  default     = "secret"
 }
 
-variable "inventory_endpoint" {
-  description = "Private S3-compatible HTTPS endpoint. Credentials arrive through the AWS environment chain."
+variable "proxmox_secret_path" {
+  description = "OpenBao path of the Proxmox API record: PROXMOX_VE_ENDPOINT, PROXMOX_VE_API_TOKEN and optional PROXMOX_VE_INSECURE."
   type        = string
-  validation {
-    condition     = can(regex("^https://[a-zA-Z0-9.-]+(:[0-9]+)?/?$", var.inventory_endpoint))
-    error_message = "The inventory endpoint must be an HTTPS base address without a path, query, or embedded credentials."
-  }
+  default     = "infrastructure/proxmox"
 }
 
-variable "inventory_region" {
-  description = "Signing region of the existing S3-compatible inventory service."
+variable "object_storage_kv_mount" {
+  description = "OpenBao KV v2 mount holding the S3-compatible object-storage credentials."
   type        = string
+  default     = "secret"
+}
+
+variable "object_storage_secret_path" {
+  description = "OpenBao path of the object-storage record: S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY."
+  type        = string
+  default     = "platform/object-storage"
 }
 
 variable "inventory_bucket" {

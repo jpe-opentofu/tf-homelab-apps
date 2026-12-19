@@ -155,8 +155,9 @@ Every guest joins the VLAN of the isolated network named by `network_key`; isola
 out of the shared CIDR map that other roots trust. The plan fails when the object lacks
 `<deployment_section>.hosts`, `isolated_networks.<network_key>.vlan`, `domain`, `nodes`, or
 `apps_catalog`; an explicit empty `hosts` map is the reviewed way to decommission every guest.
-Workspace variables carry only endpoints, object coordinates, and the inventory key. `modules/biz-docker` holds the resources and enforces every
-type and rule.
+Workspace variables carry only object coordinates and the inventory key; provider
+credentials and endpoints come from OpenBao. `modules/biz-docker` holds the resources
+and enforces every type and rule.
 
 ## Validation
 
