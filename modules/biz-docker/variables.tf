@@ -107,21 +107,14 @@ variable "app_secret_paths" {
       path  = string
       field = string
     })
-    # Optional dedicated at-rest encryption key, kept separate from the application secret.
-    encryption_key = optional(object({
-      mount = string
-      path  = string
-      field = string
-    }))
   }))
   default = {}
 
   validation {
     condition = alltrue(flatten([
       for paths in values(var.app_secret_paths) : [
-        for secret in values(paths) : secret == null || (
-          trimspace(secret.mount) != "" && trimspace(secret.path) != "" && trimspace(secret.field) != ""
-        )
+        for secret in values(paths) :
+        trimspace(secret.mount) != "" && trimspace(secret.path) != "" && trimspace(secret.field) != ""
       ]
     ]))
     error_message = "Each app, admin, and database secret must name a KV v2 mount, path, and field from private workspace inputs."
@@ -139,10 +132,10 @@ variable "app_secret_paths" {
   validation {
     condition = length(toset(flatten([
       for paths in values(var.app_secret_paths) : [
-        for secret in values(paths) : jsonencode([secret.mount, secret.path, secret.field]) if secret != null
+        for secret in values(paths) : jsonencode([secret.mount, secret.path, secret.field])
       ]
       ]))) == length(flatten([
-      for paths in values(var.app_secret_paths) : [for secret in values(paths) : secret if secret != null]
+      for paths in values(var.app_secret_paths) : values(paths)
     ]))
     error_message = "Each generated secret must own a unique OpenBao KV v2 mount, path and field across all apps."
   }

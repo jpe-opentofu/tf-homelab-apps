@@ -148,7 +148,7 @@ and `network_key`; none has a default. The root takes `domain`, `nodes`, and
 | Key under `<deployment_section>` | Contents |
 | --- | --- |
 | `hosts` | Guests keyed by app name, in the `apps_hosts` shape of `modules/biz-docker` |
-| `secret_paths` | Optional OpenBao KV v2 path references, in the `app_secret_paths` shape; secrets sharing a mount and path are written as one record, and `encryption_key` is optional |
+| `secret_paths` | Optional OpenBao KV v2 path references, in the `app_secret_paths` shape; secrets sharing a mount and path are written as one record |
 | `ingress` | Optional ingress declarations, in the `ingress` shape |
 
 Every guest joins the VLAN of the isolated network named by `network_key`; isolated networks stay out of the shared CIDR map that other roots trust. The plan fails when the object lacks
