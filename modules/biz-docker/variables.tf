@@ -172,3 +172,12 @@ variable "inventory_key" {
     error_message = "Inventory must use its own apps/biz/docker/<name>.json key."
   }
 }
+
+variable "syslog_port_map" {
+  description = "Standard syslog frontend ports keyed by platform family."
+  type        = map(object({ standard = number }))
+  validation {
+    condition     = length(var.syslog_port_map) > 0 && contains(keys(var.syslog_port_map), "linux")
+    error_message = "syslog_port_map must be non-empty and include the linux family."
+  }
+}

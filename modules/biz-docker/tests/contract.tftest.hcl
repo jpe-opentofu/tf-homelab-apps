@@ -6,8 +6,12 @@ mock_provider "vault" {}
 variables {
   inventory_bucket = "example-inventory"
   inventory_key    = "apps/biz/docker/inventory.json"
-  domain           = "example.test"
-  nodes            = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
+  syslog_port_map = {
+    linux = { standard = 10517 }
+    unifi = { standard = 10514 }
+  }
+  domain = "example.test"
+  nodes  = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
   apps_hosts = {
     apps = {
       vm_id            = 700100

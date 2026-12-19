@@ -98,6 +98,9 @@ locals {
     nodes            = { for name, node in var.nodes : name => node if contains([for host in values(var.apps_hosts) : host.node_name], name) }
     domain           = var.domain
     apps_catalog     = var.apps_catalog
+    constants = {
+      syslog_port_map = var.syslog_port_map
+    }
     ingress = [for route in var.ingress : {
       name     = route.name
       hostname = route.hostname
