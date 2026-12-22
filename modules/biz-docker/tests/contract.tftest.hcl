@@ -415,9 +415,9 @@ run "declared_egress_becomes_outbound_allows" {
     }
   }
   assert {
-    condition = [for r in proxmox_virtual_environment_firewall_rules.apps["apps"].rule : [r.action, r.proto, r.dport, r.dest] if r.type == "out"] == [
+    condition = [for r in proxmox_virtual_environment_firewall_rules.apps["apps"].rule : [r.action, r.proto, r.dport, coalesce(r.dest, "any")] if r.type == "out"] == [
       ["ACCEPT", "udp", "53", "192.0.2.53/32"],
-      ["ACCEPT", "tcp", "443", null]
+      ["ACCEPT", "tcp", "443", "any"]
     ]
     error_message = "Each declared egress rule must become exactly one outbound allow to its destination, and https_egress one allow for TCP 443."
   }
