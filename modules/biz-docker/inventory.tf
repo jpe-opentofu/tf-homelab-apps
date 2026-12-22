@@ -94,7 +94,7 @@ locals {
       syslog_port_map = var.syslog_port_map
     }
     # Platform caches for packages and container images.
-    cache_proxy_urls = { apt_cache = var.apt_cache_urls, registry = var.registry_urls }
+    cache_proxy_urls = { registry = var.registry_urls }
     ingress = [for route in var.ingress : {
       name     = route.name
       hostname = route.hostname

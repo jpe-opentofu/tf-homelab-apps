@@ -111,7 +111,6 @@ The inventory also publishes these platform constants:
 | Field | Contract |
 | --- | --- |
 | `constants.syslog_port_map` | Standard syslog frontend ports by family, including `linux`; high ports are omitted. |
-| `cache_proxy_urls.apt_cache` | Platform apt cache URLs in probe order; guests install packages only through them. |
 | `cache_proxy_urls.registry` | Platform container registry cache URLs, one per platform guest tagged `registry`; empty when there is none. |
 
 Credential-free checks from this directory:

@@ -4,7 +4,6 @@ mock_provider "aws" {
     defaults = {
       body = <<-JSON
         {
-          "cache_proxy_urls": { "apt_cache": ["http://cache-a.example.test:3142"] },
           "constants": {
             "syslog_port_map": {
               "linux": { "standard": 10517, "high": 11517 },
