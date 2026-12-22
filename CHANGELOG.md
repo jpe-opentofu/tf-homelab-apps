@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.6.0...v0.7.0) (2026-12-22)
+
+
+### Features
+
+* **biz-docker:** declare each guest's outbound destinations ([#15](https://github.com/jpe-opentofu/tf-homelab-apps/issues/15)) ([6874f4c](https://github.com/jpe-opentofu/tf-homelab-apps/commit/6874f4ca0b42c445c8942f3bca08073991313cda))
+* **inventory:** publish the platform registry cache ([#17](https://github.com/jpe-opentofu/tf-homelab-apps/issues/17)) ([57ba38c](https://github.com/jpe-opentofu/tf-homelab-apps/commit/57ba38c0182baacc1baca2194670167ea6caa89e))
+
 ## [0.6.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.5.0...v0.6.0) (2026-12-19)
 
 
