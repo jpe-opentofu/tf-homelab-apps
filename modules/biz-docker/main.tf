@@ -109,15 +109,20 @@ resource "proxmox_virtual_environment_firewall_rules" "apps" {
     }
   }
 
+  # Rules match in order: private ranges are refused before HTTPS is allowed.
   dynamic "rule" {
-    for_each = each.value.https_egress ? [443] : []
+    for_each = each.value.https_egress ? [
+      { action = "DROP", dest = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", comment = "No HTTPS to private ranges" },
+      { action = "ACCEPT", dest = null, comment = "HTTPS; the network gateway limits the web domains" },
+    ] : []
     content {
       type    = "out"
-      action  = "ACCEPT"
+      action  = rule.value.action
       enabled = true
       proto   = "tcp"
-      dport   = tostring(rule.value)
-      comment = "HTTPS; the network gateway limits the web domains"
+      dport   = "443"
+      dest    = rule.value.dest
+      comment = rule.value.comment
     }
   }
   depends_on = [proxmox_virtual_environment_firewall_options.apps]
