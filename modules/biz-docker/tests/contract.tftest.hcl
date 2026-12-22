@@ -394,3 +394,50 @@ run "reject_malformed_apt_cache_url" {
   }
   expect_failures = [var.apt_cache_urls]
 }
+
+run "declared_egress_becomes_outbound_allows" {
+  command = plan
+  variables {
+    apps_hosts = {
+      apps = {
+        vm_id            = 700100
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        mac_address      = "02:00:00:00:00:01"
+        tags             = ["twenty"]
+        cpu_cores        = 2
+        disk_gb          = 32
+        egress_rules     = [{ protocol = "udp", port = 53, dest_cidr = "192.0.2.53/32" }]
+      }
+    }
+  }
+  assert {
+    condition = [for r in proxmox_virtual_environment_firewall_rules.apps["apps"].rule : [r.action, r.proto, r.dport, r.dest] if r.type == "out"] == [
+      ["ACCEPT", "udp", "53", "192.0.2.53/32"]
+    ]
+    error_message = "Each declared egress rule must become exactly one outbound allow to its destination."
+  }
+}
+
+run "reject_egress_to_every_address" {
+  command = plan
+  variables {
+    apps_hosts = {
+      apps = {
+        vm_id            = 700100
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        mac_address      = "02:00:00:00:00:01"
+        tags             = ["twenty"]
+        cpu_cores        = 2
+        disk_gb          = 32
+        egress_rules     = [{ protocol = "tcp", port = 443, dest_cidr = "0.0.0.0/0" }]
+      }
+    }
+  }
+  expect_failures = [var.apps_hosts]
+}

@@ -35,6 +35,11 @@ variable "apps_hosts" {
       port        = number
       source_cidr = string
     })), [])
+    egress_rules = optional(list(object({
+      protocol  = string
+      port      = number
+      dest_cidr = string
+    })), [])
   }))
   validation {
     condition = alltrue([
@@ -66,6 +71,15 @@ variable "apps_hosts" {
       ]
     ]))
     error_message = "Ingress rules require TCP or UDP, an integer port, and an explicit source CIDR."
+  }
+  validation {
+    condition = alltrue(flatten([
+      for h in values(var.apps_hosts) : [for r in h.egress_rules :
+        contains(["tcp", "udp"], r.protocol) && r.port >= 1 && r.port <= 65535 &&
+        floor(r.port) == r.port && can(cidrhost(r.dest_cidr, 0)) && !endswith(r.dest_cidr, "/0")
+      ]
+    ]))
+    error_message = "Egress rules require TCP or UDP, an integer port, and an explicit destination CIDR narrower than every address."
   }
   validation {
     condition = alltrue(flatten([
