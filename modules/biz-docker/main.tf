@@ -68,7 +68,7 @@ resource "proxmox_virtual_environment_firewall_options" "apps" {
   enabled       = true
   dhcp          = true
   input_policy  = "DROP"
-  output_policy = "ACCEPT"
+  output_policy = "DROP"
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "apps" {

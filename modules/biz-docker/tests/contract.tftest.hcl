@@ -435,6 +435,10 @@ run "declared_egress_becomes_outbound_allows" {
     ]
     error_message = "Each declared egress rule must become exactly one outbound allow to its destination, and https_egress an allow for TCP 443 to public addresses only."
   }
+  assert {
+    condition     = proxmox_virtual_environment_firewall_options.apps["apps"].output_policy == "DROP"
+    error_message = "Outbound traffic that no rule declares must be dropped."
+  }
 }
 
 run "reject_egress_to_every_address" {
