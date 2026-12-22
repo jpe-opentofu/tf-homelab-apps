@@ -231,6 +231,36 @@ run "reject_missing_parent_node" {
   expect_failures = [proxmox_virtual_environment_container.apps]
 }
 
+run "app_without_shared_database_names_its_own_secrets" {
+  command = plan
+  variables {
+    app_secret_paths = {
+      apps = {
+        own_database_password = { mount = "apps", path = "test/apps/database", field = "password" }
+      }
+    }
+  }
+  assert {
+    condition = (
+      random_password.app["apps/own_database_password"].length == 64 &&
+      one([for guest in values(output.ansible_inventory.containers) : guest.secret_paths.own_database_password.path]) == "test/apps/database"
+    )
+    error_message = "An app without a shared database must get its declared secrets generated and published by reference."
+  }
+}
+
+run "reject_shared_database_secret_without_consumer" {
+  command = plan
+  variables {
+    app_secret_paths = {
+      apps = {
+        database_password = { mount = "apps", path = "test/apps/database", field = "password" }
+      }
+    }
+  }
+  expect_failures = [var.app_secret_paths]
+}
+
 run "reject_secret_field_collision" {
   command = plan
   variables {

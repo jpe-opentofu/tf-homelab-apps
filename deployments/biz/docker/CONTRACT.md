@@ -35,7 +35,7 @@ The desired-state object supplies every environment value:
 | Field | Contract |
 | --- | --- |
 | `<deployment_section>.hosts` | Assigned guests keyed by app name, in the `apps_hosts` shape of `modules/biz-docker`. |
-| `<deployment_section>.secret_paths` | Per-app OpenBao KV v2 mount/path/field references for generated application, admin, and database passwords. |
+| `<deployment_section>.secret_paths` | Per-app OpenBao KV v2 mount/path/field references for the app's generated passwords. |
 | `<deployment_section>.ingress` | Optional routes with guest keys and explicit source CIDRs; each port drives guest TCP rules and published route metadata. |
 | `nodes`, `domain` | Existing parent-node roles and DHCP DNS suffix for the established `pct` transport. |
 | `isolated_networks.<network_key>.vlan` | VLAN tag of the guests' isolated network. |
@@ -44,11 +44,15 @@ The desired-state object supplies every environment value:
 Each `apps_catalog.database_consumers` entry is an object with `name`, `cluster`,
 `source_area`, and `password_secret` (`service`, `instance`, `access`, `kind`). It may
 include `extensions` and `connection_limit`. The secret identity tuple contains no
-resolved path or secret value. An `app_secret_paths` key must match exactly one
-consumer `name`; its required `database_password` descriptor supplies the private
-KV v2 mount, path, and field used for the generated database password.
+resolved path or secret value. An app may declare any secret names under
+`app_secret_paths`. An app that is a consumer must declare `database_password`, which
+supplies the private KV v2 mount, path, and field used for the generated database
+password; other apps must not use that name.
 Each generated secret owns a whole KV v2 record, so its mount/path pair must be
 unique across all app, admin, and database secrets.
+
+An app whose image is built from source may name a `build_host`: the `address`, `user`,
+and public `ssh_host_key` of the guest that builds it, and optional build `args`.
 
 Guest memory defaults to 2048 MiB; swap defaults to 512 MiB and must be at least
 one quarter of memory or 256 MiB, whichever is greater.
