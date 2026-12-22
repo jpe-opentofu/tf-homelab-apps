@@ -108,5 +108,17 @@ resource "proxmox_virtual_environment_firewall_rules" "apps" {
       comment = "Declared application egress"
     }
   }
+
+  dynamic "rule" {
+    for_each = each.value.https_egress ? [443] : []
+    content {
+      type    = "out"
+      action  = "ACCEPT"
+      enabled = true
+      proto   = "tcp"
+      dport   = tostring(rule.value)
+      comment = "HTTPS; the network gateway limits the web domains"
+    }
+  }
   depends_on = [proxmox_virtual_environment_firewall_options.apps]
 }
