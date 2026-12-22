@@ -4,7 +4,6 @@ mock_provider "aws" {
     defaults = {
       body = <<-JSON
         {
-          "cache_proxy_urls": { "apt_cache": ["http://cache-a.example.test:3142"] },
           "constants": {
             "syslog_port_map": {
               "linux": { "standard": 10517, "high": 11517 },
@@ -70,45 +69,9 @@ run "reject_platform_inventory_without_linux_family" {
     values = {
       body = <<-JSON
         {
-          "cache_proxy_urls": { "apt_cache": ["http://cache-a.example.test:3142"] },
           "constants": {
             "syslog_port_map": {
               "unifi": { "standard": 10514, "high": 11514 }
-            }
-          }
-        }
-      JSON
-    }
-  }
-  expect_failures = [data.aws_s3_object.platform_inventory]
-}
-
-# A platform inventory without an apt cache must fail the plan: guests have no other package route.
-run "reject_platform_inventory_without_apt_cache" {
-  command = plan
-  override_data {
-    target = data.aws_s3_object.deployment
-    values = {
-      body = <<-JSON
-        {
-          "domain": "example.test",
-          "nodes": {},
-          "isolated_networks": { "example": { "vlan": 100 } },
-          "apps_catalog": { "version": 1, "apps": {}, "dependencies": {} },
-          "example_apps": { "hosts": {} }
-        }
-      JSON
-    }
-  }
-  override_data {
-    target = data.aws_s3_object.platform_inventory
-    values = {
-      body = <<-JSON
-        {
-          "cache_proxy_urls": { "apt_cache": [] },
-          "constants": {
-            "syslog_port_map": {
-              "linux": { "standard": 10517, "high": 11517 }
             }
           }
         }

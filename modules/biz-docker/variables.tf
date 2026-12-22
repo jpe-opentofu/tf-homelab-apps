@@ -205,15 +205,6 @@ variable "syslog_port_map" {
   }
 }
 
-variable "apt_cache_urls" {
-  description = "Platform apt cache URLs, probed in list order by guests."
-  type        = list(string)
-  validation {
-    condition     = length(var.apt_cache_urls) > 0 && alltrue([for url in var.apt_cache_urls : can(regex("^https?://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?(/[^?#[:space:]]*)?$", url))])
-    error_message = "apt_cache_urls must list at least one http(s) URL."
-  }
-}
-
 variable "registry_urls" {
   description = "Platform container registry cache URLs. Empty when the platform publishes no registry."
   type        = list(string)

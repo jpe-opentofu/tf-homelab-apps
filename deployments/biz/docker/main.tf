@@ -102,12 +102,6 @@ data "aws_s3_object" "platform_inventory" {
       ])
       error_message = "The platform inventory must declare a standard syslog port (integer 1-65535) for every family, including linux."
     }
-    postcondition {
-      condition = length(try(jsondecode(self.body).cache_proxy_urls.apt_cache, [])) > 0 && alltrue([
-        for url in try(jsondecode(self.body).cache_proxy_urls.apt_cache, []) : can(regex("^https?://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?(/[^?#[:space:]]*)?$", url))
-      ])
-      error_message = "The platform inventory must list at least one http(s) apt cache URL in cache_proxy_urls.apt_cache."
-    }
   }
 }
 
@@ -131,7 +125,6 @@ module "biz_docker" {
   inventory_bucket = var.inventory_bucket
   inventory_key    = var.inventory_key
   syslog_port_map  = { for family, ports in local.platform_inventory.constants.syslog_port_map : family => { standard = ports.standard } }
-  apt_cache_urls   = local.platform_inventory.cache_proxy_urls.apt_cache
   registry_urls = [
     for guest in values(try(local.platform_inventory.containers, {})) :
     "http://${guest.fqdn}:${local.platform_inventory.constants.service_ports.zot_web}" if contains(guest.tags, "registry")
