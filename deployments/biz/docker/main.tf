@@ -132,6 +132,10 @@ module "biz_docker" {
   inventory_key    = var.inventory_key
   syslog_port_map  = { for family, ports in local.platform_inventory.constants.syslog_port_map : family => { standard = ports.standard } }
   apt_cache_urls   = local.platform_inventory.cache_proxy_urls.apt_cache
+  registry_urls = [
+    for guest in values(try(local.platform_inventory.containers, {})) :
+    "http://${guest.fqdn}:${local.platform_inventory.constants.service_ports.zot_web}" if contains(guest.tags, "registry")
+  ]
 }
 
 output "ansible_inventory" {

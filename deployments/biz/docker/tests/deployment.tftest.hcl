@@ -5,7 +5,12 @@ mock_provider "aws" {
       body = <<-JSON
         {
           "cache_proxy_urls": { "apt_cache": ["http://cache-a.example.test:3142"] },
+          "containers": {
+            "registry-a": { "fqdn": "registry-a.example.test", "tags": ["container", "registry"] },
+            "other": { "fqdn": "other.example.test", "tags": ["container"] }
+          },
           "constants": {
+            "service_ports": { "zot_web": 5000 },
             "syslog_port_map": {
               "linux": { "standard": 10517, "high": 11517 },
               "unifi": { "standard": 10514, "high": 11514 }
@@ -90,5 +95,9 @@ run "guests_come_from_deployment_json" {
   assert {
     condition     = module.biz_docker.ansible_inventory.cache_proxy_urls.apt_cache == tolist(["http://cache-a.example.test:3142"])
     error_message = "Published inventory must carry the platform apt cache URLs."
+  }
+  assert {
+    condition     = module.biz_docker.ansible_inventory.cache_proxy_urls.registry == tolist(["http://registry-a.example.test:5000"])
+    error_message = "Published inventory must carry only the platform guests tagged registry as registry cache URLs."
   }
 }
