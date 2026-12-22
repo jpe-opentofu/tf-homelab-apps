@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.7.0...v0.8.0) (2026-12-22)
+
+
+### Features
+
+* **biz-docker:** let a guest declare HTTPS out ([#18](https://github.com/jpe-opentofu/tf-homelab-apps/issues/18)) ([3ef105d](https://github.com/jpe-opentofu/tf-homelab-apps/commit/3ef105dfa1fa18a69a31e0ec750f3f09e716765e))
+
 ## [0.7.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.6.0...v0.7.0) (2026-12-22)
 
 
