@@ -40,6 +40,8 @@ variable "apps_hosts" {
       port      = number
       dest_cidr = string
     })), [])
+    # HTTPS to any address, for a guest whose network gateway admits only its declared web domains.
+    https_egress = optional(bool, false)
   }))
   validation {
     condition = alltrue([
