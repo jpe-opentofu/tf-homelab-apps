@@ -15,13 +15,8 @@ locals {
 
   app_secret_entries = {
     for secret in flatten([
-      for app_name, paths in var.app_secret_paths : [
-        for name, descriptor in {
-          app_secret                 = paths.app_secret
-          break_glass_admin_password = paths.break_glass_admin_password
-          secondary_admin_password   = paths.secondary_admin_password
-          password_secret            = paths.database_password
-          } : {
+      for app_name, paths in local.app_secret_refs : [
+        for name, descriptor in paths : {
           key    = "${app_name}/${name}"
           mount  = descriptor.mount
           path   = descriptor.path
@@ -39,10 +34,7 @@ locals {
 
   app_secret_refs = {
     for app_name, paths in var.app_secret_paths : app_name => {
-      app_secret                 = paths.app_secret
-      break_glass_admin_password = paths.break_glass_admin_password
-      secondary_admin_password   = paths.secondary_admin_password
-      password_secret            = paths.database_password
+      for name, descriptor in paths : (name == "database_password" ? "password_secret" : name) => descriptor
     }
   }
 

@@ -21,6 +21,12 @@ variable "apps_catalog" {
           expect_status = number
         })
       }), null)
+      build_host = optional(object({
+        address      = string
+        user         = string
+        ssh_host_key = string
+        args         = optional(map(string), {})
+      }), null)
     }))
     dependencies = map(object({
       infrastructure = list(string)

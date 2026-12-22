@@ -106,29 +106,12 @@ variable "apps_hosts" {
 }
 
 variable "app_secret_paths" {
-  description = "Private OpenBao KV v2 path references keyed by app for application, admin, and database passwords. Values are generated and never returned in inventory outputs."
-  type = map(object({
-    app_secret = object({
-      mount = string
-      path  = string
-      field = string
-    })
-    break_glass_admin_password = object({
-      mount = string
-      path  = string
-      field = string
-    })
-    secondary_admin_password = object({
-      mount = string
-      path  = string
-      field = string
-    })
-    database_password = object({
-      mount = string
-      path  = string
-      field = string
-    })
-  }))
+  description = "Private OpenBao KV v2 path references keyed by app and secret name. Values are generated and never returned in inventory outputs."
+  type = map(map(object({
+    mount = string
+    path  = string
+    field = string
+  })))
   default = {}
 
   validation {
@@ -142,13 +125,13 @@ variable "app_secret_paths" {
   }
   validation {
     condition = alltrue([
-      for app_name in keys(var.app_secret_paths) : try(
+      for app_name, paths in var.app_secret_paths : try(
         contains(keys(var.apps_hosts), app_name) &&
-        length([for consumer in var.apps_catalog.database_consumers : consumer if consumer.name == app_name]) == 1,
+        contains(keys(paths), "database_password") == contains(var.apps_catalog.database_consumers[*].name, app_name),
         false
       )
     ])
-    error_message = "Every app with generated secrets must match exactly one database consumer by name."
+    error_message = "Every app with generated secrets must be a guest, and exactly the shared database's consumers declare database_password."
   }
   validation {
     condition = length(toset(flatten([
