@@ -88,8 +88,9 @@ node-storage consumer provisions declared data datasets. Guests receive DHCP
 addresses, use unprivileged Docker nesting, allow DHCP through their firewall,
 and default to dropping inbound traffic. Ingress routes generate TCP allows
 from declared source CIDRs. Optional non-proxy ingress rules allow TCP/UDP
-ports from their declared sources; outbound traffic is accepted. The existing `pct`
-transport reaches guests through the parent node and needs no guest SSH password.
+ports from their declared sources. Each guest's optional `egress_rules` generate
+TCP or UDP allows to declared destination CIDRs; other outbound traffic is
+accepted. The existing `pct` transport reaches guests through the parent node and needs no guest SSH password.
 
 The inventory publishes `containers`, `storage_datasets`, scoped `nodes`,
 `domain`, `apps_catalog`, `constants`, and `ingress`. Container `ip` and `fqdn` are DNS names;

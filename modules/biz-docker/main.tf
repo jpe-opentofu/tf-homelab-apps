@@ -95,5 +95,18 @@ resource "proxmox_virtual_environment_firewall_rules" "apps" {
       comment = "Declared application access"
     }
   }
+
+  dynamic "rule" {
+    for_each = each.value.egress_rules
+    content {
+      type    = "out"
+      action  = "ACCEPT"
+      enabled = true
+      proto   = rule.value.protocol
+      dport   = tostring(rule.value.port)
+      dest    = rule.value.dest_cidr
+      comment = "Declared application egress"
+    }
+  }
   depends_on = [proxmox_virtual_environment_firewall_options.apps]
 }
