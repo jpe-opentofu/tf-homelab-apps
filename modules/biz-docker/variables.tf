@@ -211,3 +211,13 @@ variable "apt_cache_urls" {
     error_message = "apt_cache_urls must list at least one http(s) URL."
   }
 }
+
+variable "registry_urls" {
+  description = "Platform container registry cache URLs. Empty when the platform publishes no registry."
+  type        = list(string)
+  default     = []
+  validation {
+    condition     = alltrue([for url in var.registry_urls : can(regex("^https?://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$", url))])
+    error_message = "registry_urls must list http(s) URLs without a path."
+  }
+}
