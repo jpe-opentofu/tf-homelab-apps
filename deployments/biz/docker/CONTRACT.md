@@ -95,7 +95,8 @@ from declared source CIDRs. Optional non-proxy ingress rules allow TCP/UDP
 ports from their declared sources. Each guest's optional `egress_rules` generate
 TCP or UDP allows to declared destination CIDRs, and `https_egress` allows HTTPS
 to any public address for a guest whose web domains the network gateway limits. Other
-outbound traffic is accepted. The existing `pct` transport reaches guests through the parent node and needs no guest SSH password.
+outbound traffic is dropped, so each guest must declare its name lookup, image cache
+and log destinations too. The existing `pct` transport reaches guests through the parent node and needs no guest SSH password.
 
 The inventory publishes `containers`, `storage_datasets`, scoped `nodes`,
 `domain`, `apps_catalog`, `constants`, and `ingress`. Container `ip` and `fqdn` are DNS names;
