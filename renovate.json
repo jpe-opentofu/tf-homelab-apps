@@ -6,6 +6,12 @@
   },
   "packageRules": [
     {
+      "description": "The workflow validates with the OpenTofu version the deployment workspaces run; change both together.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["opentofu"],
+      "enabled": false
+    },
+    {
       "description": "Update exact OpenTofu provider pins and their lock file together.",
       "matchManagers": ["terraform"],
       "matchDatasources": ["terraform-provider"],
