@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.9.0...v0.10.0) (2026-12-22)
+
+
+### Features
+
+* **biz-docker:** drop undeclared outbound traffic ([#24](https://github.com/jpe-opentofu/tf-homelab-apps/issues/24)) ([ada6abc](https://github.com/jpe-opentofu/tf-homelab-apps/commit/ada6abc74144f852c24b88c229c0845934d3bc2f))
+
 ## [0.9.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.8.0...v0.9.0) (2026-12-22)
 
 
