@@ -6,7 +6,7 @@
   },
   "packageRules": [
     {
-      "description": "The workflow validates with the OpenTofu version the deployment workspaces run; change both together.",
+      "description": "The deployment tests give ephemeral secrets mock values, which only OpenTofu 1.11 supports; newer releases return null for them.",
       "matchManagers": ["github-actions"],
       "matchDepNames": ["opentofu"],
       "enabled": false
