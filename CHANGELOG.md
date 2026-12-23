@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.10.0...v0.10.1) (2026-12-23)
+
+
+### CI
+
+* keep the OpenTofu version the deployment tests need ([#31](https://github.com/jpe-opentofu/tf-homelab-apps/issues/31)) ([fd7a4b3](https://github.com/jpe-opentofu/tf-homelab-apps/commit/fd7a4b3808b161d8d75f61346801761927dcfb25))
+
 ## [0.10.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.9.0...v0.10.0) (2026-12-22)
 
 
