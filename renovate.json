@@ -6,6 +6,12 @@
   },
   "packageRules": [
     {
+      "description": "The deployment tests give ephemeral secrets mock values, which only OpenTofu 1.11 supports; newer releases return null for them.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["opentofu"],
+      "enabled": false
+    },
+    {
       "description": "Update exact OpenTofu provider pins and their lock file together.",
       "matchManagers": ["terraform"],
       "matchDatasources": ["terraform-provider"],
