@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.10.1...v0.11.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** run the OpenTofu tests with the shared workflow ([#33](https://github.com/jpe-opentofu/tf-homelab-apps/issues/33)) ([574c427](https://github.com/jpe-opentofu/tf-homelab-apps/commit/574c42734532dd48eb05fde93a45b7ed16b477c1))
+
 ## [0.10.1](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.10.0...v0.10.1) (2026-12-23)
 
 
