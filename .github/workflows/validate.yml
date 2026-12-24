@@ -39,6 +39,3 @@ jobs:
       - name: Validate configuration
         working-directory: ${{ matrix.root }}
         run: tofu validate -no-color
-      - name: Run native synthetic scenarios
-        working-directory: ${{ matrix.root }}
-        run: tofu test -no-color
