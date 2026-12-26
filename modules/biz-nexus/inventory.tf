@@ -1,21 +1,6 @@
 locals {
   guest_names = { for name, host in var.nexus_hosts : name => "${name}-${host.vm_id}" }
 
-  storage_datasets = {
-    for name, host in var.nexus_hosts : "${name}/blob_store" => {
-      app               = name
-      name              = "blob_store"
-      node              = host.node_name
-      pool              = host.blob_store.pool
-      dataset           = host.blob_store.dataset
-      mountpoint        = host.blob_store.host_path
-      quota             = "100G"
-      properties        = host.blob_store.properties
-      snapshot_template = host.blob_store.snapshot_template
-      replicated        = host.blob_store.replicated
-    }
-  }
-
   inventory = {
     containers = {
       for name, host in var.nexus_hosts : local.guest_names[name] => {
@@ -29,14 +14,8 @@ locals {
         ansible_connection = "community.proxmox.proxmox_pct_remote"
         ansible_pct_vmid   = proxmox_virtual_environment_container.nexus[name].vm_id
         proxmox_vmid       = proxmox_virtual_environment_container.nexus[name].vm_id
-        storage_mounts = [{
-          volume = host.blob_store.host_path
-          path   = "/var/nexus/blobs"
-          backup = false
-        }]
       }
     }
-    storage_datasets = local.storage_datasets
     nodes = {
       for name, node in var.nodes : name => node
       if contains([for host in values(var.nexus_hosts) : host.node_name], name)
@@ -44,6 +23,17 @@ locals {
     domain     = var.domain
     constants  = {}
     docker_vms = {}
+    ingress = [for route in var.ingress : {
+      name     = route.name
+      hostname = route.hostname
+      group    = route.group
+      port     = route.port
+      ip       = "${local.guest_names[route.host]}.${var.domain}"
+      sso      = route.sso
+      public   = route.public
+      ui       = route.ui
+      scheme   = route.scheme
+    }]
   }
 }
 

@@ -94,6 +94,7 @@ module "biz_nexus" {
   source = "../../../modules/biz-nexus"
 
   nexus_hosts      = local.nexus_hosts
+  ingress          = lookup(local.section, "ingress", [])
   nodes            = { for name, node in local.deployment.nodes : name => { role = node.role } }
   domain           = local.deployment.domain
   inventory_bucket = var.inventory_bucket

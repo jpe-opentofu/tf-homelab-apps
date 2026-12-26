@@ -16,18 +16,17 @@ mock_provider "aws" {
                 "datastore_id": "guest-storage",
                 "bridge": "vmbr0",
                 "mac_address": "02:00:00:00:00:01",
-                "ingress_rules": [{ "protocol": "tcp", "port": 8081, "source_cidr": "192.0.2.0/24" }],
                 "egress_rules": [
                   { "protocol": "udp", "port": 53, "dest_cidr": "192.0.2.53/32" },
                   { "protocol": "tcp", "port": 53, "dest_cidr": "192.0.2.53/32" }
                 ],
-                "blob_store": {
-                  "pool": "example-pool",
-                  "dataset": "test/nexus-data",
-                  "host_path": "/example-pool/test/nexus-data"
-                }
+                "blob_store_datastore_id": "blob-storage"
               }
-            }
+            },
+            "ingress": [{
+              "name": "nexus-package-cache", "host": "nexus", "hostname": "nexus-package-cache", "group": "biz",
+              "port": 8081, "source_cidrs": ["192.0.2.53/32"], "sso": false
+            }]
           }
         }
       JSON
@@ -69,13 +68,12 @@ run "private_assignment_sets_dns_sizing_and_storage_contract" {
     condition = (
       local.nexus_hosts["nexus"].vlan_id == 4001 &&
       module.biz_nexus.ansible_inventory.containers["nexus-700100"].fqdn == "nexus-700100.example.test" &&
-      module.biz_nexus.ansible_inventory.containers["nexus-700100"].storage_mounts[0].volume == "/example-pool/test/nexus-data" &&
-      module.biz_nexus.ansible_inventory.containers["nexus-700100"].storage_mounts[0].path == "/var/nexus/blobs" &&
-      !module.biz_nexus.ansible_inventory.containers["nexus-700100"].storage_mounts[0].backup &&
-      module.biz_nexus.ansible_inventory.storage_datasets["nexus/blob_store"].quota == "100G" &&
+      module.biz_nexus.ansible_inventory.ingress[0].hostname == "nexus-package-cache" &&
+      startswith(module.biz_nexus.ansible_inventory.ingress[0].ip, "nexus-") &&
+      endswith(module.biz_nexus.ansible_inventory.ingress[0].ip, ".${local.deployment.domain}") &&
       length(module.biz_nexus.ansible_inventory.nodes) == 1 &&
       module.biz_nexus.ansible_inventory.nodes["node-a"].role == "apps"
     )
-    error_message = "The private Nexus assignment must publish its generated DNS identity, 100 GiB blob mount without backup, and only its parent node."
+    error_message = "The private Nexus assignment must publish its generated DNS identity and only its parent node."
   }
 }

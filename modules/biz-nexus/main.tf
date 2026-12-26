@@ -37,6 +37,13 @@ resource "proxmox_virtual_environment_container" "nexus" {
       }
     }
   }
+  mount_point {
+    volume    = each.value.blob_store_datastore_id
+    size      = "100G"
+    path      = "/var/nexus/blobs"
+    backup    = false
+    replicate = false
+  }
   network_interface {
     name        = "eth0"
     bridge      = each.value.bridge
@@ -46,8 +53,6 @@ resource "proxmox_virtual_environment_container" "nexus" {
   }
 
   lifecycle {
-    ignore_changes = [mount_point]
-
     precondition {
       condition     = contains(keys(var.nodes), each.value.node_name)
       error_message = "The Nexus guest must reference a supplied existing parent node."
@@ -73,7 +78,15 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
   container_id = proxmox_virtual_environment_container.nexus[each.key].vm_id
 
   dynamic "rule" {
-    for_each = each.value.ingress_rules
+    for_each = flatten([
+      for route in var.ingress : [
+        for source in route.source_cidrs : {
+          protocol    = "tcp"
+          port        = route.port
+          source_cidr = source
+        }
+      ]
+    ])
     content {
       type    = "in"
       action  = "ACCEPT"
@@ -81,7 +94,7 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
       proto   = rule.value.protocol
       dport   = tostring(rule.value.port)
       source  = rule.value.source_cidr
-      comment = "Declared Nexus client access"
+      comment = "Declared Nexus application access"
     }
   }
 
