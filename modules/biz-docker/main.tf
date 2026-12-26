@@ -51,7 +51,8 @@ resource "proxmox_virtual_environment_container" "apps" {
   }
 
   lifecycle {
-    ignore_changes = [features, mount_point]
+    # The converge attaches devices on the node, because Proxmox VE accepts them only from root@pam.
+    ignore_changes = [device_passthrough, features, mount_point]
 
     precondition {
       condition     = contains(keys(var.nodes), each.value.node_name)
