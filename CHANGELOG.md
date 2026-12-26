@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.11.1...v0.12.0) (2026-12-26)
+
+
+### Features
+
+* add Nexus package cache guest ([#35](https://github.com/jpe-opentofu/tf-homelab-apps/issues/35)) ([0937e41](https://github.com/jpe-opentofu/tf-homelab-apps/commit/0937e412443172280875037cef630c29b72c1759))
+
 ## [0.11.1](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.11.0...v0.11.1) (2026-12-26)
 
 
