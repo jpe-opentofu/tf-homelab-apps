@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.11.0...v0.11.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **biz-docker:** keep a device that the converge attached to a guest ([#36](https://github.com/jpe-opentofu/tf-homelab-apps/issues/36)) ([3a170b8](https://github.com/jpe-opentofu/tf-homelab-apps/commit/3a170b8d348f9a22e7c8e4819814ac076bc7635e))
+
 ## [0.11.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.10.1...v0.11.0) (2026-12-24)
 
 
