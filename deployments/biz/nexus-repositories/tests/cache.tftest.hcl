@@ -3,9 +3,7 @@ mock_provider "vault" {
   mock_data "vault_kv_secret_v2" {
     defaults = {
       data = {
-        NXRM_SERVER_URL      = "https://nexus.invalid"
-        NXRM_SERVER_USERNAME = ""
-        NXRM_SERVER_PASSWORD = ""
+        admin_password = ""
       }
     }
   }
@@ -14,6 +12,7 @@ mock_provider "vault" {
 variables {
   nexus_kv_mount    = "example-kv"
   nexus_secret_path = "example/nexus"
+  nexus_server_url  = "https://nexus.invalid"
 }
 
 run "repositories_use_the_required_proxy_cache_rules" {

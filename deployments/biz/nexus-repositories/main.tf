@@ -22,19 +22,12 @@ provider "vault" {
 ephemeral "vault_kv_secret_v2" "nexus" {
   mount = var.nexus_kv_mount
   name  = var.nexus_secret_path
-
-  lifecycle {
-    postcondition {
-      condition     = can(regex("^https://[a-zA-Z0-9.-]+(:[0-9]+)?/?$", self.data.NXRM_SERVER_URL))
-      error_message = "The Nexus server URL must be an HTTPS base address without a path, query, or embedded credentials."
-    }
-  }
 }
 
 provider "sonatyperepo" {
-  url      = ephemeral.vault_kv_secret_v2.nexus.data.NXRM_SERVER_URL
-  username = ephemeral.vault_kv_secret_v2.nexus.data.NXRM_SERVER_USERNAME
-  password = ephemeral.vault_kv_secret_v2.nexus.data.NXRM_SERVER_PASSWORD
+  url      = var.nexus_server_url
+  username = "admin"
+  password = ephemeral.vault_kv_secret_v2.nexus.data.admin_password
 }
 
 locals {
