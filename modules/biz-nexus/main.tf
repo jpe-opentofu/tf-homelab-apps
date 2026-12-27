@@ -82,7 +82,7 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
   container_id = proxmox_virtual_environment_container.nexus[each.key].vm_id
 
   dynamic "rule" {
-    for_each = flatten([
+    for_each = concat(flatten([
       for route in var.ingress : [
         for source in route.source_cidrs : {
           protocol    = "tcp"
@@ -90,7 +90,7 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
           source_cidr = source
         }
       ]
-    ])
+    ]), each.value.ingress_rules)
     content {
       type    = "in"
       action  = "ACCEPT"

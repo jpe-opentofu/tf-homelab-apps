@@ -11,6 +11,7 @@ variables {
       bridge           = "vmbr0"
       vlan_id          = 4001
       mac_address      = "02:00:00:00:00:01"
+      ingress_rules    = [{ protocol = "tcp", port = 9100, source_cidr = "203.0.113.0/24" }]
       egress_rules = [
         { protocol = "udp", port = 53, dest_cidr = "192.0.2.53/32" },
         { protocol = "tcp", port = 53, dest_cidr = "192.0.2.53/32" },
@@ -48,13 +49,16 @@ run "nexus_guest_uses_private_identity_and_fixed_capacity" {
       proxmox_virtual_environment_firewall_options.nexus["nexus"].input_policy == "DROP" &&
       proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[0].dport == "8081" &&
       proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[0].source == var.ingress[0].source_cidrs[0] &&
-      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].dport == "53" &&
-      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].proto == "udp" &&
-      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].dest == "192.0.2.53/32" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].type == "in" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].dport == "9100" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].source == "203.0.113.0/24" &&
       proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[2].dport == "53" &&
-      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[2].proto == "tcp" &&
-      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[3].dport == "123" &&
-      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[3].dest == "198.51.100.10/32"
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[2].proto == "udp" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[2].dest == "192.0.2.53/32" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[3].dport == "53" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[3].proto == "tcp" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[4].dport == "123" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[4].dest == "198.51.100.10/32"
     )
     error_message = "Nexus must be an unprivileged DHCP guest with the assigned capacity and client-scoped HTTPS/API firewall."
   }
@@ -74,6 +78,32 @@ run "nexus_guest_uses_private_identity_and_fixed_capacity" {
     )
     error_message = "Inventory must publish the generated identity and only the assigned parent node."
   }
+}
+
+run "ingress_rules_reject_the_application_port" {
+  command = plan
+
+  variables {
+    nexus_hosts = {
+      nexus = {
+        vm_id            = 700100
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        vlan_id          = 4001
+        mac_address      = "02:00:00:00:00:01"
+        ingress_rules    = [{ protocol = "tcp", port = 8081, source_cidr = "203.0.113.0/24" }]
+        egress_rules = [
+          { protocol = "udp", port = 53, dest_cidr = "192.0.2.53/32" },
+          { protocol = "tcp", port = 53, dest_cidr = "192.0.2.53/32" },
+        ]
+        blob_store_datastore_id = "blob-storage"
+      }
+    }
+  }
+
+  expect_failures = [var.nexus_hosts]
 }
 
 run "egress_rules_reject_https" {
