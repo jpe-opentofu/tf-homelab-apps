@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.13.0...v0.14.0) (2026-12-27)
+
+
+### Features
+
+* **biz-nexus:** publish the guest to the shared inventory and accept declared egress ([#42](https://github.com/jpe-opentofu/tf-homelab-apps/issues/42)) ([39465f9](https://github.com/jpe-opentofu/tf-homelab-apps/commit/39465f97433dd6da50db5924b438819e1a994a31))
+
 ## [0.13.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.12.0...v0.13.0) (2026-12-27)
 
 
