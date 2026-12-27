@@ -83,7 +83,7 @@ variable "inventory_key" {
   description = "Dedicated private inventory object for the Nexus guest."
   type        = string
   validation {
-    condition     = can(regex("^apps/biz/nexus/[a-zA-Z0-9_-]+\\.json$", var.inventory_key))
-    error_message = "The Nexus inventory key must be under apps/biz/nexus/."
+    condition     = can(regex("^ansible_inventory/[a-zA-Z0-9_-]+\\.json$", var.inventory_key))
+    error_message = "The Nexus inventory key must be under ansible_inventory/, where the shared inventory loader reads guests."
   }
 }

@@ -25,7 +25,7 @@ variables {
   nodes            = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
   domain           = "example.test"
   inventory_bucket = "example-inventory"
-  inventory_key    = "apps/biz/nexus/inventory.json"
+  inventory_key    = "ansible_inventory/nexus.json"
 }
 
 run "nexus_guest_uses_private_identity_and_fixed_capacity" {
@@ -67,7 +67,7 @@ run "nexus_guest_uses_private_identity_and_fixed_capacity" {
       endswith(output.ansible_inventory.ingress[0].ip, ".${var.domain}") &&
       output.ansible_inventory.ingress[0].scheme == "http" &&
       output.ansible_inventory.nodes == { "node-a" = { role = "apps" } } &&
-      aws_s3_object.inventory.key == "apps/biz/nexus/inventory.json"
+      aws_s3_object.guest_inventory.key == "ansible_inventory/nexus.json"
     )
     error_message = "Inventory must publish the generated identity and only the assigned parent node."
   }

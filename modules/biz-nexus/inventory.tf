@@ -37,13 +37,21 @@ locals {
   }
 }
 
-resource "aws_s3_object" "inventory" {
+resource "aws_s3_object" "guest_inventory" {
   bucket       = var.inventory_bucket
   key          = var.inventory_key
   content      = jsonencode(local.inventory)
   content_type = "application/json"
 
   depends_on = [proxmox_virtual_environment_firewall_rules.nexus]
+}
+
+# The object under the former key stays in the bucket, unmanaged.
+removed {
+  from = aws_s3_object.inventory
+  lifecycle {
+    destroy = false
+  }
 }
 
 output "ansible_inventory" {

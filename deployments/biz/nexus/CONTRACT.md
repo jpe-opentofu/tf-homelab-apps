@@ -38,9 +38,9 @@ is allowed to public addresses through the existing network gateway policy.
 
 Proxmox and object-storage credentials are read as ephemeral OpenBao values
 with the job's workload-identity token. The inventory object contains guest
-identity, parent-node metadata, and ingress metadata. The
-downstream inventory publisher must include this object before the Ansible
-inventory loader can see the Nexus guest.
+identity, parent-node metadata, and ingress metadata. Its key is under
+`ansible_inventory/`, the prefix from which the shared Ansible inventory loader
+adds guests.
 
 The existing `tf-terrakube` deployment-unit input must add `biz_nexus` with
 root `deployments/biz/nexus`, workspace `tf-homelab-apps-biz-nexus`, and stage
