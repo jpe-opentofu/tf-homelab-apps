@@ -175,7 +175,8 @@ disabled and unknown selections, dependency closure, ordering, and coordinate
 validation. Shared contract scenarios use the schema-valid synthetic catalog in
 `selection/tests/fixtures/apps_catalog.json`, also used by the Ansible consumer tests.
 
-Public CI checks `selection`, `modules/biz-docker`, and `deployments/biz/docker`. It initializes without
+Public CI checks `selection`, `modules/biz-docker`, `deployments/biz/docker`, `modules/biz-library`,
+and `deployments/biz/library`. It initializes without
 a backend and runs native synthetic tests; deployment tests mock both providers.
 There are no CI credentials, infrastructure plan/apply jobs, or deployment dispatches.
 
