@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.14.0...v0.15.0) (2026-12-27)
+
+
+### Features
+
+* **biz-nexus:** accept declared ingress rules ([#44](https://github.com/jpe-opentofu/tf-homelab-apps/issues/44)) ([7ab6389](https://github.com/jpe-opentofu/tf-homelab-apps/commit/7ab6389c70a3c639bcedac6934892b7552651ea2))
+
 ## [0.14.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.13.0...v0.14.0) (2026-12-27)
 
 
