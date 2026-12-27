@@ -26,6 +26,8 @@ reverse proxy's addresses; those are the only sources allowed to reach
 TCP/8081. The module exports matching ingress metadata for the
 shared reverse-proxy inventory. Egress rules must include TCP and UDP port 53
 and may add other TCP or UDP ports except 443, each to an explicit destination.
+Optional `ingress_rules` admit other TCP or UDP ports except 8081, each from an
+explicit source.
 The guest name and DNS identity are generated as
 `nexus-<guest-id>` and `nexus-<guest-id>.<domain>`. The guest is an
 unprivileged LXC with 4 vCPU, 8192 MiB memory, a 16 GiB root disk, DHCP, and no

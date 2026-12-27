@@ -8,6 +8,11 @@ variable "nexus_hosts" {
     bridge           = string
     vlan_id          = number
     mac_address      = string
+    ingress_rules = optional(list(object({
+      protocol    = string
+      port        = number
+      source_cidr = string
+    })), [])
     egress_rules = list(object({
       protocol  = string
       port      = number
@@ -30,9 +35,13 @@ variable "nexus_hosts" {
         for rule in host.egress_rules : contains(["tcp", "udp"], rule.protocol) && rule.port != 443 &&
         rule.port >= 1 && rule.port <= 65535 && floor(rule.port) == rule.port &&
         can(cidrhost(rule.dest_cidr, 0)) && !endswith(rule.dest_cidr, "/0")
+        ]) && alltrue([
+        for rule in host.ingress_rules : contains(["tcp", "udp"], rule.protocol) && rule.port != 8081 &&
+        rule.port >= 1 && rule.port <= 65535 && floor(rule.port) == rule.port &&
+        can(cidrhost(rule.source_cidr, 0)) && !endswith(rule.source_cidr, "/0")
       ])
     ])
-    error_message = "The private Nexus assignment must name one valid guest, VLAN, MAC, node, existing template, root and blob-store datastores, TCP and UDP DNS destinations, and only egress rules with an explicit destination and a port other than 443."
+    error_message = "The private Nexus assignment must name one valid guest, VLAN, MAC, node, existing template, root and blob-store datastores, TCP and UDP DNS destinations, only egress rules with an explicit destination and a port other than 443, and only ingress rules with an explicit source and a port other than 8081."
   }
 }
 
