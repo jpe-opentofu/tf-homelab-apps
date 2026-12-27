@@ -111,7 +111,7 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
       proto   = rule.value.protocol
       dport   = tostring(rule.value.port)
       dest    = rule.value.dest_cidr
-      comment = "Declared DNS resolver access"
+      comment = "Declared application egress"
     }
   }
 

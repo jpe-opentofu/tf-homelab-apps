@@ -25,14 +25,14 @@ variable "nexus_hosts" {
       trimspace(host.datastore_id) != "" && trimspace(host.blob_store_datastore_id) != "" && trimspace(host.bridge) != "" &&
       host.vlan_id >= 1 && host.vlan_id <= 4094 && floor(host.vlan_id) == host.vlan_id &&
       can(regex("^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$", host.mac_address)) &&
-      length(host.egress_rules) > 1 &&
-      contains([for rule in host.egress_rules : rule.protocol], "udp") &&
-      contains([for rule in host.egress_rules : rule.protocol], "tcp") && alltrue([
-        for rule in host.egress_rules : contains(["tcp", "udp"], rule.protocol) && rule.port == 53 &&
+      anytrue([for rule in host.egress_rules : rule.protocol == "udp" && rule.port == 53]) &&
+      anytrue([for rule in host.egress_rules : rule.protocol == "tcp" && rule.port == 53]) && alltrue([
+        for rule in host.egress_rules : contains(["tcp", "udp"], rule.protocol) && rule.port != 443 &&
+        rule.port >= 1 && rule.port <= 65535 && floor(rule.port) == rule.port &&
         can(cidrhost(rule.dest_cidr, 0)) && !endswith(rule.dest_cidr, "/0")
       ])
     ])
-    error_message = "The private Nexus assignment must name one valid guest, VLAN, MAC, node, existing template, root and blob-store datastores, and explicit TCP/UDP DNS destinations."
+    error_message = "The private Nexus assignment must name one valid guest, VLAN, MAC, node, existing template, root and blob-store datastores, TCP and UDP DNS destinations, and only egress rules with an explicit destination and a port other than 443."
   }
 }
 

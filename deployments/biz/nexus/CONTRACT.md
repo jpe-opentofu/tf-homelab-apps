@@ -20,12 +20,13 @@ The desired-state object supplies every environment value:
 | `isolated_networks.<network_key>.vlan` | VLAN tag of the guest network. |
 
 The private `nexus` host record supplies the guest ID, parent node, template,
-root and blob-store datastores, bridge, MAC, and DNS resolver egress rules. The
+root and blob-store datastores, bridge, MAC, and declared egress rules. The
 section also supplies exactly one `nexus-package-cache` ingress record. Its `source_cidrs` list contains the
 reverse proxy's addresses; those are the only sources allowed to reach
 TCP/8081. The module exports matching ingress metadata for the
-shared reverse-proxy inventory. DNS resolver rules allow TCP and UDP port 53
-only to declared destinations. The guest name and DNS identity are generated as
+shared reverse-proxy inventory. Egress rules must include TCP and UDP port 53
+and may add other TCP or UDP ports except 443, each to an explicit destination.
+The guest name and DNS identity are generated as
 `nexus-<guest-id>` and `nexus-<guest-id>.<domain>`. The guest is an
 unprivileged LXC with 4 vCPU, 8192 MiB memory, a 16 GiB root disk, DHCP, and no
 rebuild protection.
