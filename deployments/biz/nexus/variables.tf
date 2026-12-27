@@ -47,8 +47,8 @@ variable "inventory_key" {
   description = "Dedicated private inventory object key for this guest."
   type        = string
   validation {
-    condition     = can(regex("^apps/biz/nexus/[a-zA-Z0-9_-]+\\.json$", var.inventory_key))
-    error_message = "Inventory must use its own apps/biz/nexus/<name>.json key."
+    condition     = can(regex("^ansible_inventory/[a-zA-Z0-9_-]+\\.json$", var.inventory_key))
+    error_message = "Inventory must use its own ansible_inventory/<name>.json key."
   }
 }
 

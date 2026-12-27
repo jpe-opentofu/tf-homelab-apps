@@ -14,6 +14,7 @@ variables {
       egress_rules = [
         { protocol = "udp", port = 53, dest_cidr = "192.0.2.53/32" },
         { protocol = "tcp", port = 53, dest_cidr = "192.0.2.53/32" },
+        { protocol = "udp", port = 123, dest_cidr = "198.51.100.10/32" },
       ]
       blob_store_datastore_id = "blob-storage"
     }
@@ -25,7 +26,7 @@ variables {
   nodes            = { "node-a" = { role = "apps" }, "unrelated-node" = { role = "other" } }
   domain           = "example.test"
   inventory_bucket = "example-inventory"
-  inventory_key    = "apps/biz/nexus/inventory.json"
+  inventory_key    = "ansible_inventory/nexus.json"
 }
 
 run "nexus_guest_uses_private_identity_and_fixed_capacity" {
@@ -51,7 +52,9 @@ run "nexus_guest_uses_private_identity_and_fixed_capacity" {
       proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].proto == "udp" &&
       proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[1].dest == "192.0.2.53/32" &&
       proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[2].dport == "53" &&
-      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[2].proto == "tcp"
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[2].proto == "tcp" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[3].dport == "123" &&
+      proxmox_virtual_environment_firewall_rules.nexus["nexus"].rule[3].dest == "198.51.100.10/32"
     )
     error_message = "Nexus must be an unprivileged DHCP guest with the assigned capacity and client-scoped HTTPS/API firewall."
   }
@@ -67,8 +70,59 @@ run "nexus_guest_uses_private_identity_and_fixed_capacity" {
       endswith(output.ansible_inventory.ingress[0].ip, ".${var.domain}") &&
       output.ansible_inventory.ingress[0].scheme == "http" &&
       output.ansible_inventory.nodes == { "node-a" = { role = "apps" } } &&
-      aws_s3_object.inventory.key == "apps/biz/nexus/inventory.json"
+      aws_s3_object.guest_inventory.key == "ansible_inventory/nexus.json"
     )
     error_message = "Inventory must publish the generated identity and only the assigned parent node."
   }
+}
+
+run "egress_rules_reject_https" {
+  command = plan
+
+  variables {
+    nexus_hosts = {
+      nexus = {
+        vm_id            = 700100
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        vlan_id          = 4001
+        mac_address      = "02:00:00:00:00:01"
+        egress_rules = [
+          { protocol = "udp", port = 53, dest_cidr = "192.0.2.53/32" },
+          { protocol = "tcp", port = 53, dest_cidr = "192.0.2.53/32" },
+          { protocol = "tcp", port = 443, dest_cidr = "198.51.100.10/32" },
+        ]
+        blob_store_datastore_id = "blob-storage"
+      }
+    }
+  }
+
+  expect_failures = [var.nexus_hosts]
+}
+
+run "egress_rules_require_udp_dns" {
+  command = plan
+
+  variables {
+    nexus_hosts = {
+      nexus = {
+        vm_id            = 700100
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        vlan_id          = 4001
+        mac_address      = "02:00:00:00:00:01"
+        egress_rules = [
+          { protocol = "tcp", port = 53, dest_cidr = "192.0.2.53/32" },
+          { protocol = "udp", port = 123, dest_cidr = "198.51.100.10/32" },
+        ]
+        blob_store_datastore_id = "blob-storage"
+      }
+    }
+  }
+
+  expect_failures = [var.nexus_hosts]
 }

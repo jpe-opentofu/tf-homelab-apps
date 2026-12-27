@@ -54,7 +54,7 @@ variables {
   object_storage_kv_mount    = "example-kv"
   object_storage_secret_path = "example/object-storage"
   inventory_bucket           = "example-inventory"
-  inventory_key              = "apps/biz/nexus/inventory.json"
+  inventory_key              = "ansible_inventory/nexus.json"
   deployment_bucket          = "example-desired-state"
   deployment_key             = "desired-state.json"
   deployment_section         = "nexus_deployment"

@@ -26,6 +26,10 @@ resource "proxmox_virtual_environment_container" "nexus" {
     template_file_id = each.value.template_file_id
     type             = "debian"
   }
+  # systemd in an unprivileged guest needs nesting for its own mounts.
+  features {
+    nesting = true
+  }
   initialization {
     hostname = "${each.key}-${each.value.vm_id}"
     dns {
@@ -107,7 +111,7 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
       proto   = rule.value.protocol
       dport   = tostring(rule.value.port)
       dest    = rule.value.dest_cidr
-      comment = "Declared DNS resolver access"
+      comment = "Declared application egress"
     }
   }
 
