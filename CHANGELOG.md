@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.12.0...v0.13.0) (2026-12-27)
+
+
+### Features
+
+* **library:** declare the offline library guests ([#40](https://github.com/jpe-opentofu/tf-homelab-apps/issues/40)) ([e9c27e0](https://github.com/jpe-opentofu/tf-homelab-apps/commit/e9c27e0e27da329e26a67e54dc6990655875e29d))
+
 ## [0.12.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.11.1...v0.12.0) (2026-12-26)
 
 
