@@ -78,6 +78,17 @@ run "assigned_guest_inventory_and_firewall" {
     aws_s3_object.inventory.key == "apps/biz/docker/inventory.json")
     error_message = "Published inventory must preserve the catalog and pct/DNS contract and exclude unrelated nodes."
   }
+  assert {
+    condition = alltrue([
+      for name, host in var.apps_hosts : (
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].cpu_cores == proxmox_virtual_environment_container.apps[name].cpu[0].cores &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].memory_mb == proxmox_virtual_environment_container.apps[name].memory[0].dedicated &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].disk_gb == proxmox_virtual_environment_container.apps[name].disk[0].size &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].datastore == proxmox_virtual_environment_container.apps[name].disk[0].datastore_id
+      )
+    ])
+    error_message = "Inventory must publish each guest's CPU, memory, root disk size, and datastore from its resource."
+  }
 }
 
 run "unchanged_named_guest_plan" {

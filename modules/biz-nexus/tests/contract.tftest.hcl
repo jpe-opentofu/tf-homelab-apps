@@ -78,6 +78,16 @@ run "nexus_guest_uses_private_identity_and_fixed_capacity" {
     )
     error_message = "Inventory must publish the generated identity and only the assigned parent node."
   }
+
+  assert {
+    condition = (
+      output.ansible_inventory.containers["nexus-700100"].cpu_cores == proxmox_virtual_environment_container.nexus["nexus"].cpu[0].cores &&
+      output.ansible_inventory.containers["nexus-700100"].memory_mb == proxmox_virtual_environment_container.nexus["nexus"].memory[0].dedicated &&
+      output.ansible_inventory.containers["nexus-700100"].disk_gb == proxmox_virtual_environment_container.nexus["nexus"].disk[0].size &&
+      output.ansible_inventory.containers["nexus-700100"].datastore == proxmox_virtual_environment_container.nexus["nexus"].disk[0].datastore_id
+    )
+    error_message = "Inventory must publish each guest's CPU, memory, root disk size, and datastore from its resource."
+  }
 }
 
 run "ingress_rules_reject_the_application_port" {
