@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.15.0...v0.16.0) (2026-12-30)
+
+
+### Features
+
+* **inventory:** publish guest sizing and storage ([507b305](https://github.com/jpe-opentofu/tf-homelab-apps/commit/507b305ca2275f7408165b6938a0badd89089e52))
+* **inventory:** publish size and storage of each guest ([#46](https://github.com/jpe-opentofu/tf-homelab-apps/issues/46)) ([507b305](https://github.com/jpe-opentofu/tf-homelab-apps/commit/507b305ca2275f7408165b6938a0badd89089e52))
+
 ## [0.15.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.14.0...v0.15.0) (2026-12-27)
 
 
