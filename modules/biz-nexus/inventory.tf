@@ -10,6 +10,10 @@ locals {
         mac                = host.mac_address
         vmid               = proxmox_virtual_environment_container.nexus[name].vm_id
         node               = host.node_name
+        cpu_cores          = proxmox_virtual_environment_container.nexus[name].cpu[0].cores
+        memory_mb          = proxmox_virtual_environment_container.nexus[name].memory[0].dedicated
+        disk_gb            = proxmox_virtual_environment_container.nexus[name].disk[0].size
+        datastore          = proxmox_virtual_environment_container.nexus[name].disk[0].datastore_id
         tags               = [name, "package-cache"]
         ansible_connection = "community.proxmox.proxmox_pct_remote"
         ansible_pct_vmid   = proxmox_virtual_environment_container.nexus[name].vm_id

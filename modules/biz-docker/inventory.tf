@@ -78,6 +78,10 @@ locals {
         mac                = h.mac_address
         vmid               = proxmox_virtual_environment_container.apps[name].vm_id
         node               = h.node_name
+        cpu_cores          = proxmox_virtual_environment_container.apps[name].cpu[0].cores
+        memory_mb          = proxmox_virtual_environment_container.apps[name].memory[0].dedicated
+        disk_gb            = proxmox_virtual_environment_container.apps[name].disk[0].size
+        datastore          = proxmox_virtual_environment_container.apps[name].disk[0].datastore_id
         tags               = sort(distinct(concat(["apps", "docker"], h.tags)))
         ansible_connection = "community.proxmox.proxmox_pct_remote"
         ansible_pct_vmid   = proxmox_virtual_environment_container.apps[name].vm_id

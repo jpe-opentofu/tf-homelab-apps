@@ -115,6 +115,18 @@ run "library_guests_are_closed_and_published" {
     )
     error_message = "Inventory must publish both generated identities, their routes, and only the assigned parent node."
   }
+
+  assert {
+    condition = alltrue([
+      for name, host in var.library_hosts : (
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].cpu_cores == proxmox_virtual_environment_container.library[name].cpu[0].cores &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].memory_mb == proxmox_virtual_environment_container.library[name].memory[0].dedicated &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].disk_gb == proxmox_virtual_environment_container.library[name].disk[0].size &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].datastore == proxmox_virtual_environment_container.library[name].disk[0].datastore_id
+      )
+    ])
+    error_message = "Inventory must publish each guest's CPU, memory, root disk size, and datastore from its resource."
+  }
 }
 
 run "reject_guest_outside_the_assignment" {
