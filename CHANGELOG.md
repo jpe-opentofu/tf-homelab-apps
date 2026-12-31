@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.16.0...v0.17.0) (2026-12-31)
+
+
+### Features
+
+* **nexus:** declare the Galaxy and OpenTofu registry proxies ([#39](https://github.com/jpe-opentofu/tf-homelab-apps/issues/39)) ([7a6faaf](https://github.com/jpe-opentofu/tf-homelab-apps/commit/7a6faaf833dd1df410e4dfcb4377816a1149d28e))
+
 ## [0.16.0](https://github.com/jpe-opentofu/tf-homelab-apps/compare/v0.15.0...v0.16.0) (2026-12-30)
 
 
