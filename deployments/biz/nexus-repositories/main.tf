@@ -6,7 +6,7 @@ terraform {
   required_providers {
     sonatyperepo = {
       source  = "sonatype-nexus-community/sonatyperepo"
-      version = "1.24.0"
+      version = "1.24.1"
     }
     vault = {
       source  = "hashicorp/vault"
