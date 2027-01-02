@@ -105,10 +105,14 @@ data "aws_s3_object" "platform_inventory" {
         for ports in try(values(jsondecode(self.body).constants.syslog_port_map), []) :
         try(ports.standard == floor(ports.standard) && ports.standard >= 1 && ports.standard <= 65535, false)
         ]) && (
-        can(jsondecode(self.body).constants.service_ports.zot_web) ||
+        try(
+          jsondecode(self.body).constants.service_ports.zot_web == floor(jsondecode(self.body).constants.service_ports.zot_web) &&
+          jsondecode(self.body).constants.service_ports.zot_web >= 1 && jsondecode(self.body).constants.service_ports.zot_web <= 65535,
+          false
+        ) ||
         !anytrue([for guest in values(try(jsondecode(self.body).containers, {})) : contains(guest.tags, "registry")])
       )
-      error_message = "The platform inventory must declare a standard syslog port (integer 1-65535) for every family, including linux, and service_ports.zot_web when a guest has the tag registry."
+      error_message = "The platform inventory must declare a standard syslog port (integer 1-65535) for every family, including linux, and the same kind of port in service_ports.zot_web when a guest has the tag registry."
     }
   }
 }

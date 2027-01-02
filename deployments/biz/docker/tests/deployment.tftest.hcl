@@ -110,6 +110,17 @@ run "reject_registry_guest_without_its_port" {
   expect_failures = [data.aws_s3_object.platform_inventory]
 }
 
+run "reject_registry_guest_with_an_invalid_port" {
+  command = plan
+  override_data {
+    target = data.aws_s3_object.platform_inventory
+    values = {
+      body = "{\"containers\": {\"registry-a\": {\"fqdn\": \"registry-a.example.test\", \"tags\": [\"registry\"]}}, \"constants\": {\"service_ports\": {\"zot_web\": \"invalid\"}, \"syslog_port_map\": {\"linux\": {\"standard\": 10517}}}}"
+    }
+  }
+  expect_failures = [data.aws_s3_object.platform_inventory]
+}
+
 # A desired state without this deployment's section must fail the plan, never
 # plan the removal of every guest.
 run "reject_deployment_without_this_section" {

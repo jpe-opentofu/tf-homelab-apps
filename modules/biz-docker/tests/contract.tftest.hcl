@@ -67,6 +67,7 @@ run "assigned_guest_inventory_and_firewall" {
     condition = (output.ansible_inventory.containers["apps-700100"].ip == "apps-700100.example.test" &&
       output.ansible_inventory.containers["apps-700100"].hostname == "apps-700100" &&
       output.ansible_inventory.containers["apps-700100"].ansible_connection == "community.proxmox.proxmox_pct_remote" &&
+      output.ansible_inventory.containers["apps-700100"].vmid == 700100 &&
       output.ansible_inventory.containers["apps-700100"].proxmox_vmid == 700100 &&
       length(output.ansible_inventory.nodes) == 1 &&
       jsonencode(output.ansible_inventory.apps_catalog) == jsonencode(var.apps_catalog) &&
