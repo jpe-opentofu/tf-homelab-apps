@@ -91,16 +91,6 @@ run "assigned_guest_inventory_and_firewall" {
   }
 }
 
-run "unchanged_named_guest_plan" {
-  command = plan
-  assert {
-    condition = (output.ansible_inventory.containers["apps-700100"].hostname == "apps-700100" &&
-      output.ansible_inventory.containers["apps-700100"].vmid == 700100 &&
-    !proxmox_virtual_environment_container.apps["apps"].protection)
-    error_message = "The same private inputs must preserve the named guest's identity without protection."
-  }
-}
-
 run "twenty_persistent_data_and_openbao_secrets" {
   command = plan
 

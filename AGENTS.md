@@ -19,17 +19,8 @@ OpenTofu owns the explicitly assigned guest shell and its inventory contract.
 
 ## Validation
 
-Run checks from each changed OpenTofu root, including `selection` when applicable:
-
-```sh
-tofu init -backend=false
-tofu fmt -check -recursive
-tofu validate
-tofu test
-```
-
-Deployment tests use native provider mocks and synthetic inputs. Distinguish
-source validation from live deployment and consumer integration evidence.
+Run the checks of the [README](README.md) in each changed root and module.
+Deployment tests use native provider mocks and synthetic inputs. Distinguish source validation from live deployment and consumer integration evidence.
 
 ## Releases
 

@@ -46,7 +46,7 @@ variable "nexus_hosts" {
 }
 
 variable "ingress" {
-  description = "The single private HTTPS route declaration and the source addresses allowed to reach its Nexus backend."
+  description = "The single private HTTP route declaration and the source addresses allowed to reach its Nexus backend."
   type = list(object({
     name         = string
     host         = string

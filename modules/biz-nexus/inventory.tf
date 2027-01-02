@@ -50,14 +50,6 @@ resource "aws_s3_object" "guest_inventory" {
   depends_on = [proxmox_virtual_environment_firewall_rules.nexus]
 }
 
-# The object under the former key stays in the bucket, unmanaged.
-removed {
-  from = aws_s3_object.inventory
-  lifecycle {
-    destroy = false
-  }
-}
-
 output "ansible_inventory" {
   description = "Scoped Nexus guest inventory, without provider credentials or application secrets."
   value       = local.inventory

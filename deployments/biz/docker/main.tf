@@ -84,7 +84,12 @@ data "aws_s3_object" "deployment" {
 
   lifecycle {
     postcondition {
-      condition     = can(jsondecode(self.body)[var.deployment_section].hosts) && try(jsondecode(self.body).isolated_networks[var.network_key].vlan >= 1 && jsondecode(self.body).isolated_networks[var.network_key].vlan <= 4094, false) && can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes) && can(jsondecode(self.body).apps_catalog.version)
+      condition = (
+        can(jsondecode(self.body)[var.deployment_section].hosts) &&
+        try(jsondecode(self.body).isolated_networks[var.network_key].vlan >= 1 && jsondecode(self.body).isolated_networks[var.network_key].vlan <= 4094, false) &&
+        can(jsondecode(self.body).domain) && can(jsondecode(self.body).nodes) &&
+        can(jsondecode(self.body).apps_catalog.version)
+      )
       error_message = "The desired-state object must declare <deployment_section>.hosts, isolated_networks.<network_key>.vlan (1-4094), domain, nodes, and apps_catalog."
     }
   }
@@ -99,8 +104,11 @@ data "aws_s3_object" "platform_inventory" {
       condition = can(jsondecode(self.body).constants.syslog_port_map.linux) && alltrue([
         for ports in try(values(jsondecode(self.body).constants.syslog_port_map), []) :
         try(ports.standard == floor(ports.standard) && ports.standard >= 1 && ports.standard <= 65535, false)
-      ])
-      error_message = "The platform inventory must declare a standard syslog port (integer 1-65535) for every family, including linux."
+        ]) && (
+        can(jsondecode(self.body).constants.service_ports.zot_web) ||
+        !anytrue([for guest in values(try(jsondecode(self.body).containers, {})) : contains(guest.tags, "registry")])
+      )
+      error_message = "The platform inventory must declare a standard syslog port (integer 1-65535) for every family, including linux, and service_ports.zot_web when a guest has the tag registry."
     }
   }
 }
