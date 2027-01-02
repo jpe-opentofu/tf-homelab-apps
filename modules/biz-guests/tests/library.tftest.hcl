@@ -2,7 +2,7 @@ mock_provider "proxmox" {}
 mock_provider "aws" {}
 
 variables {
-  library_hosts = {
+  guests = {
     nomad = {
       vm_id            = 700100
       node_name        = "node-a"
@@ -52,7 +52,7 @@ run "library_guests_are_closed_and_published" {
   command = apply
 
   assert {
-    condition = alltrue([for guest in proxmox_virtual_environment_container.library :
+    condition = alltrue([for guest in proxmox_virtual_environment_container.guest :
       guest.unprivileged && !guest.mount_point[0].backup && !guest.mount_point[0].replicate
     ])
     error_message = "Every library guest must be unprivileged, with its data disk left out of backups and replication."
@@ -60,40 +60,40 @@ run "library_guests_are_closed_and_published" {
 
   assert {
     condition = (
-      proxmox_virtual_environment_firewall_options.library["nomad"].dhcp &&
-      proxmox_virtual_environment_firewall_options.library["nomad"].input_policy == "DROP" &&
-      proxmox_virtual_environment_firewall_options.library["nomad"].output_policy == "DROP" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[0].dport == "8080" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[0].source == "192.0.2.53/32" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[1].proto == "udp" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[1].dport == "53" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[1].dest == "192.0.2.53/32" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[2].proto == "tcp" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[2].dport == "53" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[3].action == "DROP" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[3].dport == "443" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[3].dest == "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[4].action == "ACCEPT" &&
-      proxmox_virtual_environment_firewall_rules.library["nomad"].rule[4].dport == "443"
+      proxmox_virtual_environment_firewall_options.guest["nomad"].dhcp &&
+      proxmox_virtual_environment_firewall_options.guest["nomad"].input_policy == "DROP" &&
+      proxmox_virtual_environment_firewall_options.guest["nomad"].output_policy == "DROP" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[0].dport == "8080" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[0].source == "192.0.2.53/32" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[1].proto == "udp" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[1].dport == "53" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[1].dest == "192.0.2.53/32" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[2].proto == "tcp" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[2].dport == "53" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[3].action == "DROP" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[3].dport == "443" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[3].dest == "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[4].action == "ACCEPT" &&
+      proxmox_virtual_environment_firewall_rules.guest["nomad"].rule[4].dport == "443"
     )
     error_message = "The nomad firewall must allow DHCP, the declared route sources, DNS resolver destinations, and HTTPS to public addresses only."
   }
 
   assert {
     condition = (
-      proxmox_virtual_environment_firewall_options.library["forgejo"].dhcp &&
-      proxmox_virtual_environment_firewall_options.library["forgejo"].input_policy == "DROP" &&
-      proxmox_virtual_environment_firewall_options.library["forgejo"].output_policy == "DROP" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[0].dport == "3000" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[0].source == "192.0.2.53/32" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[1].proto == "udp" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[1].dport == "53" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[2].proto == "tcp" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[2].dport == "53" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[3].action == "DROP" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[3].dport == "443" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[4].action == "ACCEPT" &&
-      proxmox_virtual_environment_firewall_rules.library["forgejo"].rule[4].dport == "443"
+      proxmox_virtual_environment_firewall_options.guest["forgejo"].dhcp &&
+      proxmox_virtual_environment_firewall_options.guest["forgejo"].input_policy == "DROP" &&
+      proxmox_virtual_environment_firewall_options.guest["forgejo"].output_policy == "DROP" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[0].dport == "3000" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[0].source == "192.0.2.53/32" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[1].proto == "udp" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[1].dport == "53" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[2].proto == "tcp" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[2].dport == "53" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[3].action == "DROP" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[3].dport == "443" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[4].action == "ACCEPT" &&
+      proxmox_virtual_environment_firewall_rules.guest["forgejo"].rule[4].dport == "443"
     )
     error_message = "The forgejo firewall must allow DHCP, the declared route sources, DNS resolver destinations, and HTTPS to public addresses only."
   }
@@ -111,18 +111,18 @@ run "library_guests_are_closed_and_published" {
       output.ansible_inventory.ingress[0].ip == "nomad-700100.example.test" &&
       output.ansible_inventory.ingress[1].name == "forgejo" &&
       output.ansible_inventory.ingress[1].ip == "forgejo-700200.example.test" &&
-      aws_s3_object.inventory.key == "apps/biz/library/inventory.json"
+      aws_s3_object.guest_inventory.key == "apps/biz/library/inventory.json"
     )
     error_message = "Inventory must publish both generated identities, their routes, and only the assigned parent node."
   }
 
   assert {
     condition = alltrue([
-      for name, host in var.library_hosts : (
-        output.ansible_inventory.containers["${name}-${host.vm_id}"].cpu_cores == proxmox_virtual_environment_container.library[name].cpu[0].cores &&
-        output.ansible_inventory.containers["${name}-${host.vm_id}"].memory_mb == proxmox_virtual_environment_container.library[name].memory[0].dedicated &&
-        output.ansible_inventory.containers["${name}-${host.vm_id}"].disk_gb == proxmox_virtual_environment_container.library[name].disk[0].size &&
-        output.ansible_inventory.containers["${name}-${host.vm_id}"].datastore == proxmox_virtual_environment_container.library[name].disk[0].datastore_id
+      for name, host in var.guests : (
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].cpu_cores == proxmox_virtual_environment_container.guest[name].cpu[0].cores &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].memory_mb == proxmox_virtual_environment_container.guest[name].memory[0].dedicated &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].disk_gb == proxmox_virtual_environment_container.guest[name].disk[0].size &&
+        output.ansible_inventory.containers["${name}-${host.vm_id}"].datastore == proxmox_virtual_environment_container.guest[name].disk[0].datastore_id
       )
     ])
     error_message = "Inventory must publish each guest's CPU, memory, root disk size, and datastore from its resource."
@@ -133,7 +133,7 @@ run "reject_guest_outside_the_assignment" {
   command = plan
 
   variables {
-    library_hosts = {
+    guests = {
       nomad = {
         vm_id            = 700100
         node_name        = "node-a"
@@ -165,14 +165,14 @@ run "reject_guest_outside_the_assignment" {
     }
   }
 
-  expect_failures = [var.library_hosts]
+  expect_failures = [var.guests]
 }
 
 run "reject_duplicate_guest_mac" {
   command = plan
 
   variables {
-    library_hosts = {
+    guests = {
       nomad = {
         vm_id            = 700100
         node_name        = "node-a"
@@ -204,7 +204,7 @@ run "reject_duplicate_guest_mac" {
     }
   }
 
-  expect_failures = [var.library_hosts]
+  expect_failures = [var.guests]
 }
 
 run "reject_ingress_to_unassigned_guest" {
@@ -227,5 +227,32 @@ run "reject_missing_parent_node" {
     nodes = {}
   }
 
-  expect_failures = [proxmox_virtual_environment_container.library]
+  expect_failures = [proxmox_virtual_environment_container.guest]
+}
+
+run "reject_library_egress_beyond_dns" {
+  command = plan
+
+  variables {
+    guests = {
+      forgejo = {
+        vm_id            = 700200
+        node_name        = "node-a"
+        template_file_id = "templates:vztmpl/debian.tar.zst"
+        datastore_id     = "guest-storage"
+        bridge           = "vmbr0"
+        vlan_id          = 4001
+        mac_address      = "00:00:5e:00:53:02"
+        egress_rules = [
+          { protocol = "udp", port = 53, dest_cidr = "192.0.2.53/32" },
+          { protocol = "tcp", port = 53, dest_cidr = "192.0.2.53/32" },
+          { protocol = "udp", port = 123, dest_cidr = "198.51.100.10/32" },
+        ]
+        data_datastore_id = "library-storage"
+      }
+    }
+    ingress = []
+  }
+
+  expect_failures = [var.guests]
 }

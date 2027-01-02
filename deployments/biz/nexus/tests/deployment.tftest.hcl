@@ -66,13 +66,13 @@ run "private_assignment_sets_dns_sizing_and_storage_contract" {
 
   assert {
     condition = (
-      local.nexus_hosts["nexus"].vlan_id == 4001 &&
-      module.biz_nexus.ansible_inventory.containers["nexus-700100"].fqdn == "nexus-700100.example.test" &&
-      module.biz_nexus.ansible_inventory.ingress[0].hostname == "nexus-package-cache" &&
-      startswith(module.biz_nexus.ansible_inventory.ingress[0].ip, "nexus-") &&
-      endswith(module.biz_nexus.ansible_inventory.ingress[0].ip, ".${local.deployment.domain}") &&
-      length(module.biz_nexus.ansible_inventory.nodes) == 1 &&
-      module.biz_nexus.ansible_inventory.nodes["node-a"].role == "apps"
+      local.guests["nexus"].vlan_id == 4001 &&
+      module.biz_guests.ansible_inventory.containers["nexus-700100"].fqdn == "nexus-700100.example.test" &&
+      module.biz_guests.ansible_inventory.ingress[0].hostname == "nexus-package-cache" &&
+      startswith(module.biz_guests.ansible_inventory.ingress[0].ip, "nexus-") &&
+      endswith(module.biz_guests.ansible_inventory.ingress[0].ip, ".${local.deployment.domain}") &&
+      length(module.biz_guests.ansible_inventory.nodes) == 1 &&
+      module.biz_guests.ansible_inventory.nodes["node-a"].role == "apps"
     )
     error_message = "The private Nexus assignment must publish its generated DNS identity and only its parent node."
   }

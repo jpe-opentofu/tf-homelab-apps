@@ -85,15 +85,18 @@ data "aws_s3_object" "deployment" {
 }
 
 locals {
-  deployment  = jsondecode(data.aws_s3_object.deployment.body)
-  section     = local.deployment[var.deployment_section]
-  nexus_hosts = { for name, host in local.section.hosts : name => merge(host, { vlan_id = local.deployment.isolated_networks[var.network_key].vlan }) }
+  deployment = jsondecode(data.aws_s3_object.deployment.body)
+  section    = local.deployment[var.deployment_section]
+  guests = { for name, host in local.section.hosts : name => merge(host, {
+    vlan_id           = local.deployment.isolated_networks[var.network_key].vlan
+    data_datastore_id = host.blob_store_datastore_id
+  }) }
 }
 
-module "biz_nexus" {
-  source = "../../../modules/biz-nexus"
+module "biz_guests" {
+  source = "../../../modules/biz-guests"
 
-  nexus_hosts      = local.nexus_hosts
+  guests           = local.guests
   ingress          = lookup(local.section, "ingress", [])
   nodes            = { for name, node in local.deployment.nodes : name => { role = node.role } }
   domain           = local.deployment.domain
@@ -103,6 +106,11 @@ module "biz_nexus" {
 
 output "ansible_inventory" {
   description = "Scoped private Nexus guest inventory, without provider credentials or application secrets."
-  value       = module.biz_nexus.ansible_inventory
+  value       = module.biz_guests.ansible_inventory
   sensitive   = true
+}
+
+moved {
+  from = module.biz_nexus
+  to   = module.biz_guests
 }

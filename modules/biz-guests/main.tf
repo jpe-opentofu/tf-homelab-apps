@@ -1,32 +1,66 @@
-resource "proxmox_virtual_environment_container" "nexus" {
-  for_each = var.nexus_hosts
+locals {
+  # Fixed capacity of each app. Growing a guest changes only this block.
+  apps = {
+    forgejo = {
+      tag          = "library"
+      cpu_cores    = 2
+      memory_mb    = 4096
+      swap_mb      = 1024
+      root_disk_gb = 16
+      data_size    = "300G"
+      data_path    = "/var/lib/forgejo"
+    }
+    nexus = {
+      tag          = "package-cache"
+      cpu_cores    = 4
+      memory_mb    = 8192
+      swap_mb      = 2048
+      root_disk_gb = 16
+      data_size    = "100G"
+      data_path    = "/var/nexus/blobs"
+    }
+    nomad = {
+      tag          = "library"
+      cpu_cores    = 4
+      memory_mb    = 8192
+      swap_mb      = 2048
+      root_disk_gb = 32
+      data_size    = "1024G"
+      data_path    = "/var/nomad/library"
+    }
+  }
+}
+
+resource "proxmox_virtual_environment_container" "guest" {
+  for_each = var.guests
 
   node_name     = each.value.node_name
   vm_id         = each.value.vm_id
-  tags          = [each.key, "package-cache"]
+  tags          = [each.key, local.apps[each.key].tag]
   unprivileged  = true
   protection    = false
   started       = true
   start_on_boot = true
 
   cpu {
-    cores = 4
-    limit = 4
+    cores = local.apps[each.key].cpu_cores
+    limit = local.apps[each.key].cpu_cores
     units = 100
   }
   memory {
-    dedicated = 8192
-    swap      = 2048
+    dedicated = local.apps[each.key].memory_mb
+    swap      = local.apps[each.key].swap_mb
   }
   disk {
     datastore_id = each.value.datastore_id
-    size         = 16
+    size         = local.apps[each.key].root_disk_gb
   }
   operating_system {
     template_file_id = each.value.template_file_id
     type             = "debian"
   }
-  # systemd in an unprivileged guest needs nesting for its own mounts.
+  # systemd in an unprivileged guest needs nesting for its own mounts. An API
+  # token may set no other feature, the node converge applies the rest.
   features {
     nesting = true
   }
@@ -42,9 +76,9 @@ resource "proxmox_virtual_environment_container" "nexus" {
     }
   }
   mount_point {
-    volume    = each.value.blob_store_datastore_id
-    size      = "100G"
-    path      = "/var/nexus/blobs"
+    volume    = each.value.data_datastore_id
+    size      = local.apps[each.key].data_size
+    path      = local.apps[each.key].data_path
     backup    = false
     replicate = false
   }
@@ -57,29 +91,31 @@ resource "proxmox_virtual_environment_container" "nexus" {
   }
 
   lifecycle {
+    ignore_changes = [features]
+
     precondition {
       condition     = contains(keys(var.nodes), each.value.node_name)
-      error_message = "The Nexus guest must reference a supplied existing parent node."
+      error_message = "Every guest must reference a supplied existing parent node."
     }
   }
 }
 
-resource "proxmox_virtual_environment_firewall_options" "nexus" {
-  for_each = var.nexus_hosts
+resource "proxmox_virtual_environment_firewall_options" "guest" {
+  for_each = var.guests
 
   node_name     = each.value.node_name
-  container_id  = proxmox_virtual_environment_container.nexus[each.key].vm_id
+  container_id  = proxmox_virtual_environment_container.guest[each.key].vm_id
   enabled       = true
   dhcp          = true
   input_policy  = "DROP"
   output_policy = "DROP"
 }
 
-resource "proxmox_virtual_environment_firewall_rules" "nexus" {
-  for_each = var.nexus_hosts
+resource "proxmox_virtual_environment_firewall_rules" "guest" {
+  for_each = var.guests
 
   node_name    = each.value.node_name
-  container_id = proxmox_virtual_environment_container.nexus[each.key].vm_id
+  container_id = proxmox_virtual_environment_container.guest[each.key].vm_id
 
   dynamic "rule" {
     for_each = concat(flatten([
@@ -88,7 +124,7 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
           protocol    = "tcp"
           port        = route.port
           source_cidr = source
-        }
+        } if route.host == each.key
       ]
     ]), each.value.ingress_rules)
     content {
@@ -98,7 +134,7 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
       proto   = rule.value.protocol
       dport   = tostring(rule.value.port)
       source  = rule.value.source_cidr
-      comment = "Declared Nexus application access"
+      comment = "Declared ${title(each.key)} application access"
     }
   }
 
@@ -131,5 +167,5 @@ resource "proxmox_virtual_environment_firewall_rules" "nexus" {
     }
   }
 
-  depends_on = [proxmox_virtual_environment_firewall_options.nexus]
+  depends_on = [proxmox_virtual_environment_firewall_options.guest]
 }
