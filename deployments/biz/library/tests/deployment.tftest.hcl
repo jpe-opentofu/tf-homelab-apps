@@ -99,3 +99,16 @@ run "private_assignment_sets_dns_sizing_and_storage_contract" {
     error_message = "The private library assignment must publish both guests' VLANs, generated DNS identities and routes, and only their parent node."
   }
 }
+
+run "reject_section_without_both_guests" {
+  command = plan
+
+  override_data {
+    target = data.aws_s3_object.deployment
+    values = {
+      body = "{\"domain\": \"example.test\", \"nodes\": {}, \"isolated_networks\": {\"example\": {\"vlan\": 4001}}, \"library_deployment\": {\"hosts\": {\"nomad\": {}}}}"
+    }
+  }
+
+  expect_failures = [data.aws_s3_object.deployment]
+}

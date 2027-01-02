@@ -77,3 +77,16 @@ run "private_assignment_sets_dns_sizing_and_storage_contract" {
     error_message = "The private Nexus assignment must publish its generated DNS identity and only its parent node."
   }
 }
+
+run "reject_section_with_another_guest" {
+  command = plan
+
+  override_data {
+    target = data.aws_s3_object.deployment
+    values = {
+      body = "{\"domain\": \"example.test\", \"nodes\": {}, \"isolated_networks\": {\"example\": {\"vlan\": 4001}}, \"nexus_deployment\": {\"hosts\": {\"nexus\": {}, \"nomad\": {}}}}"
+    }
+  }
+
+  expect_failures = [data.aws_s3_object.deployment]
+}

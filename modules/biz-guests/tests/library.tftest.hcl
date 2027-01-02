@@ -163,6 +163,7 @@ run "reject_guest_outside_the_assignment" {
         data_datastore_id = "library-storage"
       }
     }
+    ingress = []
   }
 
   expect_failures = [var.guests]
