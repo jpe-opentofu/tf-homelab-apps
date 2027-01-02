@@ -86,15 +86,15 @@ data "aws_s3_object" "deployment" {
 }
 
 locals {
-  deployment    = jsondecode(data.aws_s3_object.deployment.body)
-  section       = local.deployment[var.deployment_section]
-  library_hosts = { for name, host in local.section.hosts : name => merge(host, { vlan_id = local.deployment.isolated_networks[var.network_key].vlan }) }
+  deployment = jsondecode(data.aws_s3_object.deployment.body)
+  section    = local.deployment[var.deployment_section]
+  guests     = { for name, host in local.section.hosts : name => merge(host, { vlan_id = local.deployment.isolated_networks[var.network_key].vlan }) }
 }
 
-module "biz_library" {
-  source = "../../../modules/biz-library"
+module "biz_guests" {
+  source = "../../../modules/biz-guests"
 
-  library_hosts    = local.library_hosts
+  guests           = local.guests
   ingress          = lookup(local.section, "ingress", [])
   nodes            = { for name, node in local.deployment.nodes : name => { role = node.role } }
   domain           = local.deployment.domain
@@ -104,6 +104,6 @@ module "biz_library" {
 
 output "ansible_inventory" {
   description = "Scoped private library guest inventory, without provider credentials or application secrets."
-  value       = module.biz_library.ansible_inventory
+  value       = module.biz_guests.ansible_inventory
   sensitive   = true
 }

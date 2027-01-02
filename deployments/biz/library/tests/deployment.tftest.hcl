@@ -85,17 +85,30 @@ run "private_assignment_sets_dns_sizing_and_storage_contract" {
 
   assert {
     condition = (
-      local.library_hosts["nomad"].vlan_id == 4001 &&
-      local.library_hosts["forgejo"].vlan_id == 4001 &&
-      module.biz_library.ansible_inventory.containers["nomad-700100"].fqdn == "nomad-700100.example.test" &&
-      module.biz_library.ansible_inventory.containers["forgejo-700200"].fqdn == "forgejo-700200.example.test" &&
-      module.biz_library.ansible_inventory.ingress[0].hostname == "nomad-library" &&
-      module.biz_library.ansible_inventory.ingress[0].ip == "nomad-700100.example.test" &&
-      module.biz_library.ansible_inventory.ingress[1].hostname == "forgejo" &&
-      module.biz_library.ansible_inventory.ingress[1].ip == "forgejo-700200.example.test" &&
-      length(module.biz_library.ansible_inventory.nodes) == 1 &&
-      module.biz_library.ansible_inventory.nodes["node-a"].role == "apps"
+      local.guests["nomad"].vlan_id == 4001 &&
+      local.guests["forgejo"].vlan_id == 4001 &&
+      module.biz_guests.ansible_inventory.containers["nomad-700100"].fqdn == "nomad-700100.example.test" &&
+      module.biz_guests.ansible_inventory.containers["forgejo-700200"].fqdn == "forgejo-700200.example.test" &&
+      module.biz_guests.ansible_inventory.ingress[0].hostname == "nomad-library" &&
+      module.biz_guests.ansible_inventory.ingress[0].ip == "nomad-700100.example.test" &&
+      module.biz_guests.ansible_inventory.ingress[1].hostname == "forgejo" &&
+      module.biz_guests.ansible_inventory.ingress[1].ip == "forgejo-700200.example.test" &&
+      length(module.biz_guests.ansible_inventory.nodes) == 1 &&
+      module.biz_guests.ansible_inventory.nodes["node-a"].role == "apps"
     )
     error_message = "The private library assignment must publish both guests' VLANs, generated DNS identities and routes, and only their parent node."
   }
+}
+
+run "reject_section_without_both_guests" {
+  command = plan
+
+  override_data {
+    target = data.aws_s3_object.deployment
+    values = {
+      body = "{\"domain\": \"example.test\", \"nodes\": {}, \"isolated_networks\": {\"example\": {\"vlan\": 4001}}, \"library_deployment\": {\"hosts\": {\"nomad\": {}}}}"
+    }
+  }
+
+  expect_failures = [data.aws_s3_object.deployment]
 }

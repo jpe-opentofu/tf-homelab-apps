@@ -17,5 +17,5 @@ jobs:
     uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1
     with:
       profile: tofu
-      tofu_working_directories: '["modules/biz-docker","modules/biz-library","modules/biz-nexus","deployments/biz/docker","deployments/biz/library","deployments/biz/nexus","deployments/biz/nexus-repositories"]'
+      tofu_working_directories: '["modules/biz-docker","modules/biz-guests","deployments/biz/docker","deployments/biz/library","deployments/biz/nexus","deployments/biz/nexus-repositories"]'
       tofu_test: true
