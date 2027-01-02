@@ -121,7 +121,7 @@ variable "app_secret_paths" {
         trimspace(secret.mount) != "" && trimspace(secret.path) != "" && trimspace(secret.field) != ""
       ]
     ]))
-    error_message = "Each app, admin, and database secret must name a KV v2 mount, path, and field from private workspace inputs."
+    error_message = "Each generated secret must name a KV v2 mount, path, and field from private workspace inputs."
   }
   validation {
     condition = alltrue([

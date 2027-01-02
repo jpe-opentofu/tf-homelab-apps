@@ -13,23 +13,15 @@ locals {
     ])
   }
 
-  app_secret_entries = {
-    for secret in flatten([
-      for app_name, paths in local.app_secret_refs : [
-        for name, descriptor in paths : {
-          key    = "${app_name}/${name}"
-          mount  = descriptor.mount
-          path   = descriptor.path
-          field  = descriptor.field
-          length = 64
-        }
-      ]
-    ]) : secret.key => secret
-  }
+  app_secret_entries = merge([
+    for app_name, paths in local.app_secret_refs : {
+      for name, descriptor in paths : "${app_name}/${name}" => merge(descriptor, { key = "${app_name}/${name}" })
+    }
+  ]...)
 
   # One KV v2 record per mount and path, written whole with every field generated for it.
   app_secret_records = {
-    for key, secret in local.app_secret_entries : "${secret.mount}/${secret.path}" => secret...
+    for secret in values(local.app_secret_entries) : "${secret.mount}/${secret.path}" => secret...
   }
 
   app_secret_refs = {
@@ -38,36 +30,22 @@ locals {
     }
   }
 
-  storage_datasets = {
-    for entry in flatten([
-      for app_name, host in var.apps_hosts : [
-        for name, data in host.data_mounts : {
-          key               = "${app_name}/${name}"
-          app               = app_name
-          name              = name
-          node              = host.node_name
-          pool              = data.pool
-          dataset           = data.dataset
-          mountpoint        = data.host_path
-          quota             = data.quota
-          properties        = data.properties
-          snapshot_template = data.snapshot_template
-          replicated        = data.replicated
-        }
-      ]
-      ]) : entry.key => {
-      app               = entry.app
-      name              = entry.name
-      node              = entry.node
-      pool              = entry.pool
-      dataset           = entry.dataset
-      mountpoint        = entry.mountpoint
-      quota             = entry.quota
-      properties        = entry.properties
-      snapshot_template = entry.snapshot_template
-      replicated        = entry.replicated
+  storage_datasets = merge([
+    for app_name, host in var.apps_hosts : {
+      for name, data in host.data_mounts : "${app_name}/${name}" => {
+        app               = app_name
+        name              = name
+        node              = host.node_name
+        pool              = data.pool
+        dataset           = data.dataset
+        mountpoint        = data.host_path
+        quota             = data.quota
+        properties        = data.properties
+        snapshot_template = data.snapshot_template
+        replicated        = data.replicated
+      }
     }
-  }
+  ]...)
 
   inventory = {
     containers = {

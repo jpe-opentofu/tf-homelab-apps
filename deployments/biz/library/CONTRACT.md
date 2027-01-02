@@ -5,11 +5,6 @@ disks, DHCP network interfaces, guest firewalls, one persistent data-disk
 declaration per guest, and one private inventory object. The catalog unit is
 `biz_library`; its Terrakube workspace is `tf-homelab-apps-biz-library`.
 
-Supply `TF_CLOUD_HOSTNAME`, `TF_CLOUD_ORGANIZATION`, and `TF_WORKSPACE` through
-the private runner. Native Terrakube workspace inputs are the authoritative
-private source. Credentialed plans and approved saved-plan applies run through
-native Terrakube jobs.
-
 The desired-state object supplies every environment value:
 
 | Field | Contract |
@@ -39,24 +34,8 @@ Snapshot policy for these datasets is decided on the Proxmox host, outside this
 repository. Outbound HTTPS is allowed to public addresses through the existing
 network gateway policy.
 
-Proxmox and object-storage credentials are read as ephemeral OpenBao values
-with the job's workload-identity token. The inventory object contains guest
+The [README](../../../README.md) describes the inputs, the credentials and the checks.
+The inventory object contains guest
 identity, parent-node metadata, and ingress metadata. The
 downstream inventory publisher must include this object before the Ansible
 inventory loader can see the guests.
-
-The existing `tf-terrakube` deployment-unit input must add `biz_library` with
-root `deployments/biz/library`, workspace `tf-homelab-apps-biz-library`, and
-stage `0` before this root can receive a remote workspace. That repository is
-outside this change.
-
-Credential-free checks from this directory:
-
-```sh
-tofu init -backend=false
-tofu fmt -check -recursive
-tofu validate
-tofu test
-```
-
-These checks use synthetic inputs and mocked providers. They do not prove a live deployment, private input completeness, or inventory publication.

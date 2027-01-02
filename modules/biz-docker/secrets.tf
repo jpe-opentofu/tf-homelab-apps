@@ -1,7 +1,7 @@
 resource "random_password" "app" {
   for_each = local.app_secret_entries
 
-  length      = each.value.length
+  length      = 64
   special     = false
   upper       = true
   lower       = true

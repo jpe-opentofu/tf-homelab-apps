@@ -55,7 +55,7 @@ resource "proxmox_virtual_environment_container" "library" {
     nesting = true
   }
   initialization {
-    hostname = "${each.key}-${each.value.vm_id}"
+    hostname = local.guest_names[each.key]
     dns {
       domain = var.domain
     }
